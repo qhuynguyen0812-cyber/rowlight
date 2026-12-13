@@ -1,2 +1,55 @@
-# rowlight
-A bilingual offline worksheet that helps learners match paper rows and resume after interruptions. Built for Hack4Service.
+# Rowlight
+
+**Match a paper row before copying its reading.** A small bilingual worksheet for students who lose their place when switching between a screen and a printed table.
+
+[Open Rowlight](https://qhuynguyen0812-cyber.github.io/rowlight/) · [Download the files](https://github.com/qhuynguyen0812-cyber/rowlight/archive/refs/heads/main.zip)
+
+![The student entered T-71, which belongs to row 4. Rowlight keeps the reading for row 3 hidden.](images/paper-first.png)
+
+## Try an interruption
+
+1. The sample starts on row 3. Enter **T-71**. The message points out the row mismatch. No reading is shown.
+2. Enter **T-17** and check **18.6 mm**. Choose **Pause here** before marking it.
+3. Check the last marked label **T-70**. Resume, enter **T-17** again and mark the reading only after writing it.
+4. **Undo last row** brings you back if you marked too soon.
+
+For a full exercise, choose **New or resume → Start practice from row 1**, then **Print blank sheet**. Choose **Hide pending codes** to read labels from paper without on-screen hints. Leave it off if you prefer a visual anchor.
+
+### Tiếng Việt
+
+Chọn **Tiếng Việt** ở đầu trang. Thử nhập **T-71** khi đang ở dòng 3. Ứng dụng báo nhầm dòng và giữ kín số đo. Nhập **T-17**, chọn **Tạm dừng**, rồi tiếp tục để kiểm lại mã. Muốn in phiếu từ đầu, chọn **Tạo hoặc mở lại → Luyện từ dòng 1 → In phiếu trống**. Tệp tải xuống chứa toàn bộ số đo ở dạng văn bản. Hãy giữ tệp riêng.
+
+## Bring a sheet
+
+Paste two columns from a spreadsheet without headers, or try these fictional rows.
+
+```text
+Mẫu 01|0.30 mm
+Mẫu 10|0.03 mm
+Mẫu 11|0.33 mm
+```
+
+- Use 1–100 rows. Separate each label and value with a tab or a vertical bar. Keep units with the reading. Avoid sensitive information.
+- Codes are at most 32 UTF-16 units, readings at most 72. Outer whitespace is trimmed and Unicode is normalized to NFC. Use single spaces inside codes. Matching is case-sensitive. The importer rejects code collisions after lowercasing, invisible control characters and extra columns.
+- Use **Tab** to reach the skip link, **Enter** to jump to the task, **Space** to toggle hidden codes and **Enter** in the code field to check a row. Dialogs close with **Escape**. A reading and a completion mark are separate actions.
+- The page has no external runtime dependencies. Extract the ZIP and open `index.html` in a modern browser for offline use. A local copy is useful in rooms with intermittent Wi-Fi.
+
+## State, limits and privacy
+
+Progress is the number of marked rows. A match reveals one value without advancing progress. A pause or browser visibility change while reading covers the value. Opening an unfinished checkpoint always starts paused. Undo removes the last mark. The printed sheet always includes every code, with no readings.
+
+The app does not autosave, send sheet data to a server or install analytics. Refreshing or closing the tab loses unsaved progress. Checkpoints contain **all** labels and readings in unencrypted JSON. Keep them on a trusted device. Hidden labels are a learning aid. They do not restrict access to the file. The app cannot verify handwriting, paper position or the correctness of input values. It is intended for classroom exercises.
+
+## Verification
+
+Run `node --test check.cjs` with Node.js 22 or newer. The tests load the same engine used by the browser. They cover 101 progress positions, exact label matches, Unicode, malformed files and sheet limits. No package installation is needed.
+
+For a manual check, try a wrong code, a correct one, a pause and a resume. Check that the pending row stays put. Save while reading, reopen the JSON and confirm the reading is covered. Print to PDF and search for a distinctive reading. Repeat in Vietnamese and with larger type.
+
+Automated checks in Edge exercised widths from 320 to 1280 pixels, a 100-row sheet and four checkpoint states. The visibility event was simulated in the test browser. Automated accessibility checks have limits, including inconclusive contrast checks. Classroom evaluation and assisted screen reader testing remain open.
+
+[Practice sheet](images/practice.png) · [Matched reading](images/reading.png) · [Pause](images/paused.png) · [Vietnamese mobile view](images/mobile-vi.png)
+
+## Credits
+
+Quang Huy, Hack4Service participant and project owner. OpenAI Codex assisted with design, implementation, testing, screenshots and writing. All practice measurements are fictional. Built with HTML, CSS and JavaScript. Playwright and axe-core were used for testing.

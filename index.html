@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'; img-src data:">
+<title>Rowlight · Lab worksheet</title>
+<link rel="icon" href="data:,">
+<style>
+:root{color-scheme:light;--paper:#fffefa;--bg:#f4f3e9;--ink:#132f2b;--soft:#46605a;--line:#c9d1c5;--edge:#6b7e73;--hi:#ffdf83;--accent:#005d4a;--tint:#ddf1e7;--error:#8d2713;--warn:#fff0e8;--focus:#6036c9;--dark:#113d34}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);font:1rem/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink)}
+body.contrast{--paper:white;--bg:white;--ink:#000;--soft:#101010;--edge:#000;--line:#333;--accent:#111;--tint:#ebebeb;--hi:#ffde00;--dark:#000;--focus:#04e}
+body.large{font-size:1.24rem}
+nav,header,main,footer{width:min(1120px,92%);margin:auto}
+nav,.flex,.space,.brand,.tools,footer,.step,.status{display:flex;align-items:center;gap:.7em;flex-wrap:wrap}
+.space,nav,footer{justify-content:space-between}
+nav{padding:1.1em 0;border-bottom:1px solid var(--line)}
+.brand{font-size:1.45em;letter-spacing:-.055em;font-weight:820;gap:.42em}
+.brand svg{width:1.55em;height:1.55em}
+button,select,input,textarea{font:inherit;color:inherit;max-width:100%}
+button,select{font-weight:650;cursor:pointer;line-height:1.3;border:1px solid var(--edge);border-radius:.6em;background:var(--paper);padding:.65em 1em;min-height:44px}
+button:hover,select:hover{box-shadow:0 0 0 1px var(--ink)}
+button[aria-pressed=true],.primary{color:white;background:var(--accent);border-color:var(--accent)}
+.primary{padding:.9em 1.1em}
+.plain{border:none;background:transparent;color:var(--accent);text-decoration:underline;text-underline-offset:4px}
+:focus-visible,[tabindex="-1"]:focus{outline:3px solid var(--focus);outline-offset:4px}
+.skip{position:absolute;left:1em;top:-1000px;padding:1em;background:white;z-index:4}
+.skip:focus{top:.6em}
+.tools{gap:.52em;font-size:.91em}
+.tools button,.tools select{padding:.56em .8em}
+header{padding:2.2em 0 1.8em;display:flex;gap:1em;align-items:end;justify-content:space-between;flex-wrap:wrap}
+h1,h2,h3,p{margin:0;overflow-wrap:anywhere}
+h1,h2{line-height:1.14;letter-spacing:-.04em}
+h1{font-size:clamp(1.9em,3.5vw,2.75em);font-weight:720}
+h2{font-size:1.75em}
+p{max-width:65ch}
+header p,.muted,.footnote{color:var(--soft);margin-top:.55em}
+header p{font-size:1.06em}
+small,.footnote{font-size:.9em}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.14fr);gap:1.5em;align-items:start}
+.sheet,.task,dialog{background:var(--paper);border:1px solid var(--line);border-radius:1.1em;overflow:hidden}
+.sheet{box-shadow:0 4px 0 #0001}
+.sheethead{padding:1.35em 1.5em 1.1em}
+.sheethead h2{font-size:1.21em;letter-spacing:-.02em}
+.eyebrow,th{font-weight:760;letter-spacing:.095em;text-transform:uppercase;font-size:.77em}
+.eyebrow{color:var(--accent);display:block;margin-bottom:.75em}
+progress{width:100%;display:block;height:.52em;border:0;background:var(--line);border-radius:1em;margin-top:1em;overflow:hidden;accent-color:var(--accent)}
+progress::-webkit-progress-bar{background:var(--line)}
+progress::-webkit-progress-value{background:var(--accent)}
+progress::-moz-progress-bar{background:var(--accent)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;table-layout:fixed}
+th,td{text-align:left;padding:.72em .5em;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+thead{color:var(--soft)}
+td:first-child,th:first-child{width:17%;padding-left:1.8em}
+th:nth-child(2){width:39%}
+tbody th{font:680 1.15em/1.4 ui-monospace,Consolas,monospace;text-transform:none;letter-spacing:.015em}
+td:last-child{font-size:.93em;padding-right:1em}
+tr.next{background:var(--hi);box-shadow:inset .32em 0 var(--ink);font-weight:750}
+tr.done td:last-child{color:var(--accent);font-weight:650}
+td:first-child,tr.later{color:var(--soft)}
+.sheetfoot{display:flex;justify-content:space-between;gap:.45em;padding:.65em 1em;align-items:center;flex-wrap:wrap}
+.sheetfoot button{font-size:.9em}
+.task{padding:clamp(1em,3vw,2.1em);min-width:0}
+.step{margin-bottom:1.35em;font-size:.88em;font-weight:680;color:var(--soft)}
+.step span{border-radius:1em;padding:.24em .68em;display:inline-block}
+.step .on{background:var(--tint);color:var(--accent)}
+.mark{display:inline-block;border-radius:.4em;background:var(--hi);padding:.09em .28em;overflow-wrap:anywhere;color:var(--ink)}
+.mono{font-family:ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums}
+.field{margin:.55em 0 .95em}
+label{display:block;font-weight:650;margin-bottom:.42em}
+input[type=text],textarea{width:100%;border:1.5px solid var(--edge);background:white;border-radius:.55em;padding:.72em}
+input[type=text]{font:600 1.45em/1.35 ui-monospace,Consolas,monospace;letter-spacing:.06em}
+input[aria-invalid=true]{border:2px solid var(--error)}
+input::placeholder{color:var(--soft);font-weight:400}
+textarea{font:1em/1.5 ui-monospace,Consolas,monospace;resize:vertical}
+.alert:not(:empty){background:var(--warn);color:var(--error);font-weight:600;border-left:4px solid currentColor;margin-top:.8em;padding:.65em .8em}
+.full{display:block;width:100%}
+.reading{margin:1.45em 0 1.2em;border-radius:.8em;background:var(--dark);color:white;padding:1.3em;overflow-wrap:anywhere}
+.reading strong{display:block;font-size:2.55em;line-height:1.2;letter-spacing:-.032em;margin:.22em 0;white-space:pre-wrap}
+.reading .eyebrow{color:#c7f4d9}
+.reading small{color:#e1f3ed}
+.actions{margin-top:1em;border-top:1px solid var(--line);padding-top:1em;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.6em}
+.actions button{font-size:.94em}
+.hint{padding:.85em 1em;border-radius:.65em;background:var(--tint);margin-top:1em;color:var(--ink)}
+footer{padding:1.4em 0 2em;color:var(--soft);font-size:.92em}
+footer button{padding:.4em}
+dialog{width:min(94%,38em);max-height:90dvh;overflow-y:auto;color:var(--ink);padding:1.6em}
+dialog::backdrop{background:#071b18ad}
+dialog h2{font-size:1.45em}
+dialog hr{border:0;border-top:1px solid var(--line);margin:1.15em 0}
+dialog p{margin:.6em 0}
+dialog input[type=file]{display:block;max-width:100%;margin:.7em 0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#paper{display:none}
+@media(max-width:830px){.grid{grid-template-columns:1fr}.task{grid-row:1}.sheet{grid-row:2}header{padding:1.35em 0 1em}main,nav,header,footer{width:min(93%,36em)}.tools{gap:.35em}.tools button,.tools select{padding:.45em .6em}.grid{gap:1em}.step{gap:.24em}th:first-child,td:first-child{padding-left:.75em}.large .step{font-size:.8em}.sheethead{padding:1.05em}.reading strong{font-size:2em}}
+@media(max-width:480px){header p{font-size:.97em}nav{padding:.7em 0}.task h2{font-size:1.48em}.tools{font-size:.87em}.step{margin-bottom:1em}dialog{padding:1em}.actions button{padding:.6em}.field{margin:1em 0}.brand{font-size:1.3em}.tools select{max-width:100%}}
+.scroll{max-height:26em;overflow-y:auto;scroll-padding-top:3em}
+.scroll thead{position:sticky;top:0;background:var(--paper);z-index:1}
+.scroll thead th{box-shadow:inset 0 -1px var(--line)}
+.scroll[tabindex="0"]:focus-visible{outline-offset:-4px}
+#rows th,.mark,#paper tbody th{white-space:pre-wrap}
+.preference{display:flex;gap:.6em;align-items:center;padding:.55em 0;width:fit-content;min-height:44px;cursor:pointer}
+.preference input{width:1.28em;height:1.28em;accent-color:var(--accent);flex:none;margin:0}
+.preference:has(input:focus-visible){outline:3px solid var(--focus);outline-offset:3px;border-radius:.2em}
+.preference input:focus-visible{outline-offset:0}
+#key{font-family:ui-monospace,Consolas,monospace}
+#position{font-variant-numeric:tabular-nums}
+tr.next td:first-child{color:var(--ink)}
+@media(max-width:550px){
+th:first-child,td:first-child{width:23%;padding-left:.55em}
+th:nth-child(2){width:34%}
+thead th{letter-spacing:.04em;font-size:.72em}
+.large th:first-child,.large td:first-child{width:25%}
+.large td:last-child{padding-right:.32em}
+}
+@media(min-width:831px) and (max-height:830px){
+nav{padding:.75em 0}header{padding:1.2em 0}
+header h1{font-size:2em}
+.task{padding:1.35em 1.6em}.step{margin-bottom:1em}
+.field{margin:1em 0}.hint{font-size:.94em}.actions{margin-top:.8em;padding-top:.8em}
+.sheethead{padding:1.25em 1.5em .7em}
+tbody th,tbody td{padding-top:.56em;padding-bottom:.56em}
+}
+@media(forced-colors:active){.step .on,tr.next{outline:3px solid Highlight;outline-offset:-3px}.reading{border:2px solid CanvasText}}
+@media print{body{background:white!important;color:black!important;font-size:12pt}body>*:not(#paper),dialog[open],dialog::backdrop{display:none!important}#paper{display:block}#paper h1{font-size:18pt}#paper table{margin-top:1em}#paper th,#paper td{color:black;border:1px solid black;padding:.8em}#paper tr{break-inside:avoid}}
+@media(max-width:380px){.large th:first-child,.large td:first-child{width:26%}.large thead th{font-size:.68em}}
+</style>
+</head>
+<body>
+<a class="skip" href="#work" data-i="skip"></a>
+<nav aria-label="Rowlight">
+<div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#005d4a"/><path d="M10 11h20M10 29h20" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M7 16h19l7 4-7 4H7Z" fill="#ffdf83"/></svg>Rowlight</div>
+<div class="tools"><button id="larger" aria-pressed="false" data-i="large"></button><button id="contrast" aria-pressed="false" data-i="contrast"></button>
+<select id="language" aria-label="Language / Ngôn ngữ"><option lang="en" value="en">English</option><option lang="vi" value="vi">Tiếng Việt</option></select>
+</div></nav>
+<header><div><h1 data-i="title"></h1><p data-i="subtitle"></p></div>
+<button id="new" data-i="new"></button></header>
+<main>
+<div class="grid">
+<section class="sheet" aria-labelledby="sheetTitle">
+<div class="sheethead"><div class="space"><h2 id="sheetTitle"></h2><span id="progressText"></span></div><progress id="progress" aria-labelledby="progressText"></progress></div>
+<div class="scroll" id="scroll"><table aria-labelledby="sheetTitle"><thead><tr><th scope="col" data-i="line"></th><th scope="col" data-i="code"></th><th scope="col" data-i="state"></th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="sheetfoot"><button id="print" class="plain" data-i="print"></button><button class="plain" id="undo" data-i="undo"></button></div>
+</section>
+<section class="task" id="work" tabindex="-1" aria-labelledby="heading">
+<div class="step" id="steps" aria-hidden="true"><span id="first" data-i="check"></span>→<span id="second" data-i="copy"></span></div>
+<span class="eyebrow" id="position"></span><h2 tabindex="-1" id="heading"></h2>
+<p id="explain" class="muted"></p>
+<label class="preference" id="preference"><input id="paperFirst" type="checkbox"><span data-i="paperFirst"></span></label>
+<form id="form" autocomplete="off">
+<div class="field"><label id="keyLabel" for="key" data-i="label"></label>
+<input id="key" aria-labelledby="heading keyLabel" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="explain error" dir="auto" required>
+<div id="error" class="alert" role="alert"></div></div>
+<button class="primary full" type="submit" data-i="show"></button>
+</form>
+<div id="result" class="reading" hidden><span class="eyebrow" id="match"></span><strong class="mono" dir="auto" id="value"></strong><small data-i="recheck"></small></div>
+<p class="hint" id="hint" hidden></p>
+<div class="actions"><button class="primary" id="advance"></button><button id="pause"></button><button class="plain" id="save" data-i="save"></button></div>
+</section>
+</div>
+<p id="notice" class="sr" role="status"></p>
+</main>
+<footer><span data-i="private"></span><button id="help" class="plain" data-i="help"></button></footer>
+<dialog id="load" aria-labelledby="newTitle">
+<div class="space"><h2 id="newTitle" data-i="new"></h2><button class="close" data-i="cancel"></button></div>
+<p data-i="replace"></p><button id="demo" data-i="demo"></button>
+<hr><label for="source" data-i="paste"></label><p id="format" class="muted" data-i="format"></p>
+<textarea rows="4" id="source" autocomplete="off" spellcheck="false" aria-describedby="format importError" placeholder="A-01&#9;18.0 mm&#10;A-02&#9;18.6 mm"></textarea>
+<button id="start" class="primary" data-i="start"></button><hr>
+<label for="file" data-i="open"></label><input id="file" type="file" accept=".json,application/json" aria-describedby="importError">
+<p id="importError" role="alert" class="alert"></p></dialog>
+<dialog id="guide" aria-labelledby="guideTitle"><div class="space"><h2 id="guideTitle" data-i="help"></h2><button class="close" data-i="close"></button></div>
+<p data-i="how"></p><p data-i="why"></p><p data-i="privacy"></p><p data-i="limits"></p></dialog>
+<dialog id="export" aria-labelledby="privateTitle"><h2 id="privateTitle" data-i="saving"></h2><p data-i="plain"></p><div class="space"><button class="close" data-i="cancel"></button><button class="primary" id="download" data-i="download"></button></div></dialog>
+<div id="paper"></div>
+<script id="engine">
+'use strict';
+const practice=[['T-07','14.8 mm'],['T-70','18.4 mm'],['T-17','18.6 mm'],['T-71','16.8 mm'],['T-27','17.6 mm'],['T-72','16.7 mm']];
+const norm=s=>s.trim().normalize('NFC');
+function validate(rows,done=0){
+ if(!Array.isArray(rows)||rows.length===0||rows.length>100)throw Error('size');
+ if(!Number.isInteger(done)||done<0||done>rows.length)throw Error('corrupt');
+ const seen=new Set();
+ return rows.map((pair,i)=>{
+  function fail(k){throw Error(k+' '+(i+1))}
+  if(!Array.isArray(pair)||pair.length!==2||pair.some(x=>typeof x!=='string'||/[\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}\p{Default_Ignorable_Code_Point}]/u.test(x)))fail('invalid');
+  const [key,value]=pair.map(norm);
+  if(!key||!value||/[^\S ]|  /u.test(key)||key.length>32||value.length>72)fail('invalid');
+  if(seen.has(key.toLowerCase()))fail('duplicate');
+  seen.add(key.toLowerCase());
+  return [key,value];
+ });
+}
+function parseTable(src){
+ if(typeof src!=='string'||src.length>20000)throw Error('size');
+ const text=src.replace(/\r\n?/g,'\n').replace(/\n+$/,'');
+ if(!text||text.length>20000)throw Error('size');
+ return validate(text.split('\n').map(line=>line.split(line.includes('\t')?'\t':'|')));
+}
+function restore(text){
+ if(typeof text!=='string'||text.length>=80000)throw Error('corrupt');
+ let data;
+ try{data=JSON.parse(text)}catch{throw Error('corrupt')}
+ if(!data||data.format!=='rowlight/v1'||!Number.isInteger(data.done)||typeof data.sample!=='boolean')throw Error('corrupt');
+ const rows=validate(data.rows,data.done);
+ if(data.sample&&JSON.stringify(rows)!==JSON.stringify(practice))throw Error('corrupt');
+ return {rows,done:data.done,sample:data.sample};
+}
+function checkRow(rows,done,typed){
+ if(!Number.isInteger(done)||done<0||done>=rows.length||typeof typed!=='string')return -1;
+ return rows.findIndex(pair=>pair[0]===norm(typed));
+}
+</script>
+<script>
+const strings={
+ paperFirst:['Hide pending codes until I match them','Ẩn mã chưa khớp để tôi tự đọc trên giấy'],
+ concealed:['Hidden','Đã ẩn'],fromPaper:['Read row {0} on paper','Đọc dòng {0} trên giấy'],
+ nextline:['Next to check · row {0}','Dòng cần kiểm · {0}'],
+ skip:['Go to current row','Đến dòng hiện tại'],large:['Larger type','Chữ lớn'],contrast:['High contrast','Tương phản cao'],
+ title:['Copy one reading at a time.','Chép từng số đo một.'],subtitle:['Match the code on your paper to uncover its reading.','Đối chiếu mã trên giấy để xem đúng số đo.'],
+ new:['New or resume','Tạo hoặc mở lại'],line:['Row','Dòng'],code:['Code','Mã'],state:['Status','Trạng thái'],print:['Print blank sheet','In phiếu trống'],undo:['Undo last row','Hoàn tác dòng trước'],
+ check:['1. Match code','1. Khớp mã'],copy:['2. Write value','2. Ghi số đo'],label:['Code from your paper','Mã trên phiếu giấy'],show:['Check code & reveal','Kiểm mã và hiện số đo'],
+ recheck:['Check the unit before you move on.','Nhớ kiểm tra đơn vị trước khi tiếp tục.'],save:['Save checkpoint','Tải bản lưu'],
+ private:['Works offline. Your sheet stays in this tab unless you save or print it.','Dùng được ngoại tuyến. Phiếu chỉ ở trong thẻ này trừ khi bạn tải xuống hoặc in.'],
+ help:['How it works','Cách dùng'],cancel:['Cancel','Hủy'],close:['Close','Đóng'],
+ replace:['Starting a sheet replaces this one. Save a checkpoint first if you want to come back.','Mở phiếu khác sẽ thay phiếu này. Hãy tải bản lưu trước nếu bạn muốn quay lại.'],
+ demo:['Start practice from row 1','Luyện từ dòng 1'],paste:['Paste two spreadsheet columns','Dán hai cột từ bảng tính'],
+ format:['No header. Use one unique code and one reading per line, separated by a tab or |. Up to 100 rows. Include units.','Bỏ tiêu đề. Mỗi dòng một mã riêng và một số đo kèm đơn vị, cách nhau bằng phím tab hoặc dấu |. Tối đa 100 dòng.'],
+ start:['Use my rows','Dùng dữ liệu này'],open:['Open a saved Rowlight file (.json)','Mở bản lưu Rowlight (.json)'],
+ how:['For a fresh printout, choose New or resume → Start practice from row 1 before printing. Hide pending codes to read from your paper without hints. Read the code from the next empty line on paper, type it exactly and press Enter. A wrong row keeps the reading covered.','Để luyện với phiếu trống, chọn Tạo hoặc mở lại → Luyện từ dòng 1 trước khi in. Có thể ẩn mã chưa khớp để tự đọc trên giấy. Gõ chính xác mã ở dòng trống tiếp theo trên giấy và nhấn Enter. Nếu sai dòng, số đo vẫn bị che.'],
+ why:['Copy the reading and unit. Mark the row only after writing. Pause or switch tabs to hide the value. On return, check the last completed code and match the pending row again. Use Undo if you marked too soon.','Chép số đo và đơn vị rồi đánh dấu đã ghi. Tạm dừng hoặc đổi thẻ để ẩn số đo. Khi quay lại, kiểm tra mã vừa xong rồi nhập lại mã đang làm. Nếu đánh dấu sớm, hãy hoàn tác.'],
+ privacy:['The practice data is invented. Closing or reloading loses progress. A checkpoint contains every code and reading in plain text. Keep it private. Restore it with New or resume. Avoid personal data and shared devices.','Dữ liệu mẫu là giả lập. Tải lại hoặc đóng trang sẽ mất tiến độ. Bản lưu chứa tất cả mã và số đo dạng văn bản, hãy giữ riêng. Mở lại ở Tạo hoặc mở lại. Tránh dùng dữ liệu cá nhân và máy dùng chung.'],
+ limits:['Rowlight compares typed labels. It cannot see your paper, verify handwriting or catch an incorrect source value. Use it for learning exercises.','Rowlight chỉ đối chiếu mã bạn nhập. Công cụ không đọc giấy, kiểm chữ viết tay hay phát hiện số đo gốc sai. Chỉ dùng cho bài tập.'],
+ sample:['Practice sheet','Phiếu mẫu'],own:['My worksheet','Phiếu của tôi'],count:['{0} of {1} marked','Đã ghi {0}/{1}'],
+ done:['✓ Marked','✓ Đã ghi'],next:['→ Current','→ Đang làm'],later:['Waiting','Chưa đến'],stopped:['Ⅱ Paused','Ⅱ Tạm dừng'],
+ row:['Row {0} of {1}','Dòng {0} trên {1}'],find:['Find {0} on paper','Tìm mã {0} trên giấy'],enter:['Type the code beside the next blank. Keep letters and leading zeros.','Gõ mã cạnh ô trống tiếp theo. Giữ nguyên chữ và số 0 đầu mã.'],
+ try:['Try T-71 first to see a row mix-up. Then enter T-17. The first two rows are marked in this practice example.','Thử T-71 để xem khi nhầm dòng, sau đó nhập T-17. Hai dòng đầu đã được đánh dấu trong ví dụ này.'],
+ miss:['That code is on row {0}. Stay on row {1}. The value is still hidden.','Mã này ở dòng {0}. Bạn đang làm dòng {1}. Số đo vẫn được che.'],
+ unknown:['Code not found. Check letters, zeros and punctuation.','Không thấy mã này. Kiểm tra chữ, số 0 và dấu câu.'],
+ write:['Write beside {0}','Ghi cạnh mã {0}'],matched:['Row {0} matched','Đã khớp dòng {0}'],
+ confirm:['I wrote it • next row','Đã ghi • dòng tiếp'],finish:['I wrote the last value','Đã ghi số đo cuối'],pause:['Pause here','Tạm dừng'],hide:['Hide value','Ẩn số đo'],
+ paused:['Your place is marked','Đã đánh dấu vị trí'],prev:['Last marked code was {0}. Check that line before continuing.','Mã vừa đánh dấu là {0}. Hãy kiểm lại dòng đó trước khi tiếp tục.'],
+ firstrow:['No rows marked yet. Start with the first blank on paper.','Chưa đánh dấu dòng nào. Bắt đầu từ ô đầu trên giấy.'],
+ nextcode:['Next to check · {0}','Mã cần kiểm · {0}'],resume:['Resume and check code','Tiếp tục kiểm mã'],
+ all:['All {0} rows marked','Đã đánh dấu cả {0} dòng'],last:['Compare your last line with {0}. You can undo a mark or start a new sheet.','So dòng cuối với {0}. Bạn có thể hoàn tác hoặc mở phiếu khác.'],
+ saved:['Checkpoint requested. It contains all readings in plain text.','Đã yêu cầu tải bản lưu chứa mọi số đo dưới dạng văn bản.'],
+ saving:['Save a private copy?','Lưu bản riêng?'],plain:['This file includes every code and reading in plain text. Only download it to a device you control.','Tệp chứa tất cả mã và số đo dưới dạng văn bản. Chỉ tải về thiết bị của bạn.'],
+ download:['Download file','Tải tệp'],invalid:['Row {0} needs a code (up to 32 characters) and a reading (up to 72). Use single spaces in codes. Remove extra columns and invisible controls.','Dòng {0} cần mã tối đa 32 ký tự và số đo tối đa 72 ký tự. Dùng dấu cách đơn trong mã. Bỏ cột thừa và ký tự ẩn.'],
+ duplicate:['Row {0} repeats a code. Give each line a distinct code.','Dòng {0} trùng mã. Hãy đặt mã riêng cho mỗi dòng.'],
+ size:['Use 1 to 100 rows.','Cần từ 1 đến 100 dòng.'],corrupt:['Cannot open this checkpoint. Choose a Rowlight JSON file under 80 KB.','Không mở được bản lưu. Chọn tệp JSON Rowlight dưới 80 KB.'],
+ paper:['Lab worksheet','Phiếu thực hành'],reading:['Reading and unit','Số đo và đơn vị'],repeat:['Check the code again','Kiểm tra lại mã'],alertUndo:['Last mark removed. Match the code again.','Đã bỏ lần đánh dấu gần nhất. Kiểm tra lại mã.']
+};
+const $=id=>document.getElementById(id);
+let tried=false, lang=0, sheet={rows:practice,done:2,sample:true}, mode='match';
+const tr=(k,...args)=>strings[k][lang].replace(/\{(\d+)\}/g,(_,i)=>args[+i]);
+const txt=(id,text)=>$(id).textContent=text;
+function node(tag,text,cls){
+ const el=document.createElement(tag);el.textContent=text;
+ if(cls)el.className=cls;
+ return el;
+}
+function say(text){txt('notice',text)}
+function show(id,visible){$(id).hidden=!visible}
+function drawRows(print=false){
+ const {rows,done}=sheet;
+ const list=document.createDocumentFragment();
+ rows.forEach(([id],i)=>{
+  const state=i<done?'done':i===done?'next':'later';
+  const row=node('tr','',print?'':state);
+  const hiddenCode=!print&&$('paperFirst').checked&&i>=done&&!(i===done&&mode==='read');
+  const head=node('th',hiddenCode?tr('concealed'):id);head.scope='row';head.dir='auto';
+  if(i===done&&!print)row.setAttribute('aria-current','step');
+  row.append(node('td',i+1),head,node('td',print?'':tr(i===done&&mode==='paused'?'stopped':state)));
+  list.append(row);
+ });
+ return list;
+}
+function clearEntry(){
+ $('key').value='';$('key').removeAttribute('aria-invalid');txt('error','');
+}
+function alignPane(){
+ const pane=$('scroll'),here=pane.querySelector('[aria-current]');
+ if(pane.scrollHeight>pane.clientHeight){
+  pane.tabIndex=0;pane.setAttribute('role','region');pane.setAttribute('aria-label',tr('code'));
+  const target=here||pane.querySelector('tbody tr:last-child');
+  pane.scrollTop+=target.getBoundingClientRect().top-pane.getBoundingClientRect().top-pane.clientHeight*.44;
+ }else{
+  for(const attr of ['tabindex','role','aria-label'])pane.removeAttribute(attr);
+  pane.scrollTop=0;
+ }
+}
+window.addEventListener('resize',alignPane);
+function draw(focus=false){
+ say('');
+ const {rows,done,sample}=sheet;
+ const end=done===rows.length, paused=mode==='paused', reveal=mode==='read';
+ const id=end?'':rows[done][0], blind=$('paperFirst').checked;
+ show('preference',!end&&mode==='match');
+ txt('sheetTitle',tr(sample?'sample':'own'));
+ txt('progressText',tr('count',done,rows.length));
+ $('progress').max=rows.length;$('progress').value=done;
+ $('rows').replaceChildren(drawRows());
+ alignPane();
+ clearEntry();
+ show('steps',!end&&!paused);show('form',!end&&mode==='match');
+ show('result',!end&&reveal);show('advance',end||paused||reveal);
+ show('pause',!end&&!paused);show('undo',done>0);
+ $('first').className=reveal?'':'on';$('second').className=reveal?'on':'';
+ txt('position',end?tr(sample?'sample':'own'):tr('row',done+1,rows.length));
+ txt('value',reveal&&!end?rows[done][1]:'');txt('match',tr('matched',done+1));
+ txt('heading','');txt('explain','');txt('hint','');
+ if(end){
+  txt('heading',tr('all',done));txt('explain',tr('last',rows[done-1][0]));txt('advance',tr('new'));
+ }else if(paused){
+  txt('heading',tr('paused'));txt('explain',done?tr('prev',rows[done-1][0]):tr('firstrow'));
+  txt('hint',blind?tr('nextline',done+1):tr('nextcode',id));txt('advance',tr('resume'));
+ }else{
+  const [pre,post]=strings[reveal?'write':'find'][lang].split('{0}');
+  if(blind&&!reveal)txt('heading',tr('fromPaper',done+1));
+  else $('heading').append(pre,node('bdi',id,'mono mark'),post);
+  if(!reveal)txt('explain',tr('enter'));
+  if(!blind&&sample&&done===2&&!reveal&&!tried)txt('hint',tr('try'));
+  txt('advance',tr(done+1===rows.length?'finish':'confirm'));txt('pause',tr('pause'));
+ }
+ show('explain',!!$('explain').textContent);show('hint',!!$('hint').textContent);
+ $('heading').setAttribute('aria-describedby','position '+(end?'explain':paused?'explain hint':reveal?'value':'explain'));
+ if(focus){
+  if(mode==='match'&&!end){
+   $('key').setAttribute('aria-labelledby','heading keyLabel');
+   $('key').focus();$('work').scrollIntoView({block:'nearest'});
+  }else $('heading').focus();
+ }
+}
+function localize(){
+ lang=$('language').value==='vi'?1:0;
+ document.documentElement.lang=lang?'vi':'en';
+ document.title='Rowlight · '+tr('paper');
+ for(const el of document.querySelectorAll('[data-i]'))el.textContent=tr(el.dataset.i);
+ draw();
+}
+function nextState(next){mode=next;draw(true)}
+$('form').addEventListener('submit',event=>{
+ event.preventDefault();
+ if(mode!=='match'||sheet.done>=sheet.rows.length)return;
+ const idx=checkRow(sheet.rows,sheet.done,$('key').value);
+ tried=true;show('hint',false);
+ if(idx!==sheet.done){
+  $('key').setAttribute('aria-invalid','true');
+  txt('error',idx<0?tr('unknown'):tr('miss',idx+1,sheet.done+1));
+  $('key').focus();$('key').select();return;
+ }
+ nextState('read');
+});
+$('key').oninput=()=>{txt('error','');$('key').removeAttribute('aria-invalid')};
+$('advance').onclick=()=>{
+ if(sheet.done===sheet.rows.length)return openSheet();
+ if(mode==='read')sheet.done++;
+ nextState('match');
+};
+$('pause').onclick=()=>nextState('paused');
+$('undo').onclick=()=>{
+ if(sheet.done){sheet.done--;nextState('match');say(tr('alertUndo'))}
+};
+$('language').onchange=localize;
+$('paperFirst').onchange=()=>{draw();say($('heading').textContent)};
+for(const [ctrl,cls]of [['larger','large'],['contrast','contrast']]){
+ $(ctrl).onclick=()=>{$(ctrl).setAttribute('aria-pressed',String(document.body.classList.toggle(cls)));alignPane()};
+}
+function openSheet(){
+ $('source').value='';$('file').value='';txt('importError','');$('load').showModal();
+}
+$('new').onclick=openSheet;$('help').onclick=()=>$('guide').showModal();
+for(const b of document.querySelectorAll('.close'))b.onclick=()=>b.closest('dialog').close();
+function replaceSheet(next,paused){
+ sheet=next;tried=true;$('load').close();
+ nextState(paused&&sheet.done<sheet.rows.length?'paused':'match');
+}
+$('demo').onclick=()=>replaceSheet({rows:practice,done:0,sample:true},false);
+function importError(error){
+ const [k,i]=error.message.split(' ');
+ txt('importError',tr(['size','duplicate','invalid'].includes(k)?k:'corrupt',i));
+}
+$('start').onclick=()=>{
+ try{replaceSheet({rows:parseTable($('source').value),done:0,sample:false},false)}
+ catch(e){importError(e)}
+};
+let loadId=0;
+$('load').addEventListener('close',()=>{loadId++;$('source').value='';$('file').value=''});
+$('file').onchange=async()=>{
+ const f=$('file').files[0];if(!f)return;
+ const ticket=++loadId;
+ try{
+  if(f.size>=80000)throw Error('corrupt');
+  const next=restore(await f.text());
+  if(ticket===loadId&&$('load').open)replaceSheet(next,true);
+ }catch(e){if(ticket===loadId)importError(e)}
+ finally{if(ticket===loadId)$('file').value=''}
+};
+$('save').onclick=()=>$('export').showModal();
+$('download').onclick=()=>{
+ const json=JSON.stringify({format:'rowlight/v1',...sheet});
+ const url=URL.createObjectURL(new Blob([json],{type:'application/json'}));
+ const link=node('a','');link.href=url;link.download='rowlight-'+sheet.done+'.json';
+ document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),20000);
+ $('export').close();say(tr('saved'));
+};
+function printSheet(){
+ const table=node('table',''),head=table.createTHead().insertRow();
+ for(const k of ['line','code','reading'])head.append(node('th',tr(k)));
+ table.createTBody().append(drawRows(true));$('paper').replaceChildren(node('h1',tr('paper')+' · Rowlight'),table);
+}
+// Leaving a visible reading never counts as completing that row.
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden&&mode==='read'){mode='paused';draw()}
+ else if(!document.hidden&&mode==='paused'&&!document.querySelector('dialog[open]'))$('heading').focus();
+});
+window.addEventListener('beforeprint',printSheet);
+window.addEventListener('afterprint',()=>$('paper').replaceChildren());
+$('print').onclick=()=>{printSheet();window.print()};
+localize();
+</script>
+</body></html>

@@ -1,0 +1,60 @@
+// Run with node --test check.cjs. The page supplies the actual parser and matching code.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
+const source = html.match(/<script id="engine">([\s\S]*?)<\/script>/)[1];
+const {parseTable, checkRow, restore, practice} = new Function(source + '\nreturn {parseTable,checkRow,restore,practice}')();
+const saved = change => JSON.stringify({format:'rowlight/v1',done:2,sample:true,rows:practice,...change});
+
+test('codes preserve leading zeroes, units and decimal punctuation', () => {
+  assert.deepEqual(parseTable(' 01\t0.30 mm\r\n02\t0,02 mg\r\n'), [['01','0.30 mm'],['02','0,02 mg']]);
+  assert.deepEqual(parseTable('A-02 | 1.0 mL'), [['A-02','1.0 mL']]);
+  assert.equal(checkRow([['01','0']],0,'1'), -1);
+});
+test('adjacent lookalikes and unknown labels stay distinct', () => {
+  assert.equal(checkRow(practice,2,'T-71'),3);
+  assert.equal(checkRow(practice,2,' T-17 '),2);
+  for (const key of ['T17','t-17','T-017','',null]) assert.equal(checkRow(practice,2,key),-1);
+  for (const i of [-1, 6, 0.5, NaN]) assert.equal(checkRow(practice,i,'T-17'),-1);
+});
+test('equivalent Vietnamese spellings match after NFC normalization', () => {
+  const code = 'Mẫu 01';
+  const rows = parseTable(code + '|3 cm');
+  assert.equal(checkRow(rows,0,code.normalize('NFD')),0);
+  assert.throws(() => parseTable(code+'|3\n'+code.normalize('NFD')+'|4'),/duplicate 2/);
+});
+test('case-only duplicates and invisible characters fail closed', () => {
+  assert.throws(() => parseTable('a|1\nA|2'), /duplicate 2/);
+  for (const key of ['T\u200b7','A  B','A\u202eB','x\ufe0f','y\ud800','C\u00a0D']) {
+    assert.throws(() => parseTable(key+'|2'),/invalid 1/);
+  }
+});
+test('reject malformed columns and long rows with a line number', () => {
+  for (const src of ['A|','|4','a\t4\tm','b|c|d','a'.repeat(33)+'|x','c|'+'x'.repeat(73)]) {
+    assert.throws(() => parseTable('OK|1\n'+src),/invalid 2/);
+  }
+  assert.equal(parseTable('a'.repeat(32)+'|'+'x'.repeat(72)).length,1);
+});
+test('reject missing, oversized and overlong input', () => {
+  for (const src of ['',null,'x'.repeat(20001), Array.from({length:101},(_,i)=>i+'|0').join('\n')]) {
+    assert.throws(()=>parseTable(src), /size/);
+  }
+});
+test('restoring a file cannot forge the practice sheet or skip validation', () => {
+  for (const change of [{rows:[['A','B']],done:0},{format:'other'}, {done:-1}, {done:7}, {done:'0'}, {done:1.5}, {sample:1}, {rows:[[1,2]],done:0,sample:false}]) {
+    assert.throws(()=>restore(saved(change)), /corrupt|invalid/);
+  }
+  for(const src of ['{','null',' '.repeat(80000)+saved({})]) assert.throws(()=>restore(src),/corrupt/);
+  assert.deepEqual(restore(saved({mode:'read'})), {rows:practice,done:2,sample:true});
+});
+test('all 101 progress positions round trip and only one code matches each active row', () => {
+  const rows = parseTable(Array.from({length:100}, (_,i)=>'ID-'+i+'|'+i+' mm').join('\n'));
+  for(let done=0; done<=100; done++) {
+    const expected = {sample:false,done,rows};
+    const copy = restore(saved(expected));
+    assert.deepEqual(copy, expected);
+    for (let i=0;i<100;i++) assert.equal(checkRow(copy.rows,done,rows[i][0])===done, i===done);
+  }
+});
