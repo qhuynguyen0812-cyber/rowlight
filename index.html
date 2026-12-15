@@ -130,6 +130,19 @@ tbody th,tbody td{padding-top:.56em;padding-bottom:.56em}
 #peek{margin-top:.5em}
 #value{white-space:pre-wrap;overflow-wrap:anywhere}
 #copyError{overflow-wrap:anywhere}
+#zoom{margin-top:1em;color:var(--ink);background:var(--paper);border:2px solid currentColor;width:100%;padding:.6em}
+#zoom:focus-visible,#strip :focus-visible{outline:3px solid var(--hi);outline-offset:3px}
+#strip{margin-top:1em;border-top:1px solid currentColor;padding-top:1em}
+.stepper{display:flex;align-items:center;gap:.45em;flex-wrap:wrap;justify-content:space-between}
+#strip button{background:var(--paper);color:var(--ink);border:2px solid currentColor;font-size:.94em;padding:.55em;min-height:44px;flex:1}
+#strip button[aria-disabled=true]{background:transparent;color:inherit;border:1px dashed currentColor;cursor:default}
+#symbol{font-size:2.45em;font-weight:750;text-align:center;min-width:1.45em;overflow-wrap:anywhere;max-width:100%;color:var(--hi)}
+#letter{display:block;width:100%;min-height:44px;accent-color:var(--hi);padding:0;margin:0}
+#strip label{color:inherit;font-size:.9em}
+#description{text-align:center;line-height:1.4;margin:.65em 0;font-weight:600}
+#value mark{background:var(--hi);color:var(--ink);text-decoration:underline;text-underline-offset:.1em}
+@media(forced-colors:active){#value mark{outline:2px solid Highlight}#strip :focus-visible,#zoom:focus-visible{outline-color:Highlight}}
+@media(max-width:440px){#symbol{order:-1;flex-basis:100%}}
 </style>
 </head>
 <body>
@@ -159,7 +172,18 @@ tbody th,tbody td{padding-top:.56em;padding-bottom:.56em}
 <div id="error" class="alert" role="alert"></div></div>
 <button class="primary full" type="submit" data-i="show"></button>
 </form>
-<div id="result" class="reading" hidden><span class="eyebrow" id="match"></span><strong class="mono" dir="auto" id="value"></strong><small data-i="recheck"></small></div>
+<div id="result" class="reading" hidden><span class="eyebrow" id="match"></span><strong class="mono" dir="auto" id="value"></strong><small data-i="recheck"></small>
+<button type="button" id="zoom" data-i="zoom" aria-expanded="false" aria-controls="strip" hidden></button>
+<div id="strip" hidden>
+  <div class="stepper">
+    <button type="button" id="priorChar" data-i="priorChar"></button>
+    <bdi class="mono" id="symbol" aria-hidden="true"></bdi>
+    <button type="button" id="nextChar" data-i="nextChar"></button>
+  </div>
+  <div id="description" role="status" aria-atomic="true"></div>
+  <label for="letter" data-i="positionIn"></label>
+  <input type="range" id="letter" min="1" step="1" value="1">
+</div></div>
 <p class="hint" id="hint" hidden></p>
 <button class="review" id="review" data-i="review" hidden></button>
 <form id="verify" autocomplete="off" hidden>
@@ -221,6 +245,26 @@ function restore(text){
  return {rows,done:data.done,sample:data.sample};
 }
 // Preserve units, case, precision, inner spacing and decimal punctuation.
+// Use grapheme clusters so a single visible symbol stays together.
+function segments(text){
+ if(typeof Intl.Segmenter!=='function')return null;
+ const splitter=new Intl.Segmenter(undefined,{granularity:'grapheme'});
+ return Array.from(splitter.segment(text),x=>x.segment);
+}
+function spell(ch,vi){
+ const names=new Map([
+  [' ',['space','khoảng trắng']],['.',['point','dấu chấm']],[',',['comma','dấu phẩy']],
+  ['-',['hyphen','gạch nối']],['−',['minus','dấu trừ']],['+',['plus','dấu cộng']],
+  ['/',['slash','gạch chéo']],['°',['degree','độ']],['%',['percent','phần trăm']],
+  ['²',['superscript two','số hai viết trên']],['³',['superscript three','số ba viết trên']],
+  ['µ',['micro sign','ký hiệu micro']],[':', ['colon','hai chấm']]
+ ]);
+ if(names.has(ch))return names.get(ch)[vi?1:0];
+ if(/^[0-9]$/.test(ch))return (vi?'chữ số ':'digit ')+ch;
+ if(/^[A-Z]$/.test(ch))return (vi?'chữ hoa ':'uppercase ')+ch;
+ if(/^[a-z]$/.test(ch))return (vi?'chữ thường ':'lowercase ')+ch;
+ return ch;
+}
 function matchesReading(rows,done,typed){
  return Number.isInteger(done)&&done>=0&&done<rows.length&&typeof typed==='string'&&norm(typed)===rows[done][1];
 }
@@ -231,6 +275,11 @@ function checkRow(rows,done,typed){
 </script>
 <script>
 const strings={
+ zoom:['One character at a time','Xem từng ký tự'],
+ collapse:['Close character view','Đóng phần xem ký tự'],
+ priorChar:['Previous','Trước'],nextChar:['Next','Sau'],
+ positionIn:['Position in the reading','Vị trí trong số đo'],
+ detailChar:['{0} of {1} · {2}','{0} trên {1} · {2}'],
  review:['Cover & check my copy','Che số đo và kiểm tra bản chép'],
  copyLabel:['Reading and unit from your paper','Số đo và đơn vị trên giấy'],
  compare:['Compare my copy','Đối chiếu bản chép'],
@@ -319,6 +368,39 @@ function alignPane(){
  }
 }
 window.addEventListener('resize',alignPane);
+let chunks=null;
+function stepChar(position){
+ if(mode!=='read'||!chunks||$('strip').hidden)return;
+ const index=Math.max(0,Math.min(position-1,chunks.length-1));
+ const raw=chunks[index],name=tr('detailChar',index+1,chunks.length,spell(raw,lang));
+ const mark=node('mark',raw);
+ $('value').replaceChildren(chunks.slice(0,index).join(''),mark,chunks.slice(index+1).join(''));
+ txt('symbol',raw===' '?'␣':raw);
+ txt('description',name);
+ $('letter').value=String(index+1);
+ $('letter').setAttribute('aria-valuetext',name);
+ $('priorChar').setAttribute('aria-disabled',String(index===0));
+ $('nextChar').setAttribute('aria-disabled',String(index===chunks.length-1));
+}
+function characterView(open){
+ const enabled=mode==='read'&&sheet.done<sheet.rows.length&&typeof Intl.Segmenter==='function';
+ const value=enabled&&open?sheet.rows[sheet.done][1]:'';
+ chunks=value?segments(value):null;
+ show('zoom',enabled);
+ show('strip',!!chunks);
+ txt('zoom',tr(chunks?'collapse':'zoom'));
+ $('zoom').setAttribute('aria-expanded',String(!!chunks));
+ txt('symbol','');txt('description','');
+ $('letter').removeAttribute('aria-valuetext');
+ $('letter').max=String(chunks?chunks.length:1);
+ $('letter').value='1';
+ if(chunks)stepChar(1);
+ else if(enabled)txt('value',sheet.rows[sheet.done][1]);
+}
+$('zoom').onclick=()=>characterView($('strip').hidden);
+$('letter').oninput=()=>stepChar(+$('letter').value);
+$('priorChar').onclick=()=>stepChar(+$('letter').value-1);
+$('nextChar').onclick=()=>stepChar(+$('letter').value+1);
 function draw(focus=false){
  say('');
  const {rows,done,sample}=sheet;
@@ -339,6 +421,7 @@ function draw(focus=false){
  $('first').className=mode==='match'?'on':'';$('second').className=mode==='match'?'':'on';
  txt('position',end?tr(sample?'sample':'own'):tr('row',done+1,rows.length));
  txt('value',reveal&&!end?rows[done][1]:'');txt('match',tr('matched',done+1));
+ characterView(false);
  txt('heading','');txt('explain','');txt('hint','');
  if(end){
   txt('heading',tr('all',done));txt('explain',tr('last',rows[done-1][0]));txt('advance',tr('new'));
@@ -367,6 +450,7 @@ function draw(focus=false){
  }
 }
 function localize(){
+ const cursor=mode==='read'&&chunks?+$('letter').value:null;
  const inProgress=mode==='verify'?'written':mode==='match'?'key':null;
  const typed=inProgress?$(inProgress).value:'';
  lang=$('language').value==='vi'?1:0;
@@ -375,6 +459,7 @@ function localize(){
  for(const el of document.querySelectorAll('[data-i]'))el.textContent=tr(el.dataset.i);
  draw();
  if(inProgress)$(inProgress).value=typed;
+ if(cursor){characterView(true);stepChar(cursor)}
 }
 function nextState(next){mode=next;draw(true)}
 $('form').addEventListener('submit',event=>{

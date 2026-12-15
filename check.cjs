@@ -71,3 +71,22 @@ test('100 distinct readings match only their own position',()=>{
  const rows=Array.from({length:100},(_,i)=>['R'+i,i+'.00 cm']);
  for(let i=0;i<100;i++)for(let j=0;j<100;j++)assert.equal(matchesReading(rows,i,rows[j][1]),i===j);
 });
+
+const {segments,spell}=new Function(source+'\nreturn {segments,spell}')();
+test('a step keeps every symbol, case, separator and zero',()=>{
+ for(const v of ['0.30 mm','0,03 mL','+09.00 °C','−0.2 µm','a  b','m²','㎜','A\u0301','✍🏽','<mark>','9'.repeat(72)]){
+   const chars=segments(v);
+   assert.equal(chars.join(''),v);
+   for(const ch of chars)for(const vi of [false,true])assert.ok(spell(ch,vi));
+ }
+ assert.equal(segments('A\u0301').length,1);
+ assert.equal(segments('✍🏽').length,1);
+ assert.equal(spell(' ',true),'khoảng trắng');
+ assert.equal(spell(',',false),'comma');
+ assert.equal(spell('0',true),'chữ số 0');
+ assert.notEqual(spell('m',false),spell('M',false));
+});
+test('one-step aid is optional when grapheme support is absent',()=>{
+ const legacy=new Function('Intl',source+'\nreturn segments')({});
+ assert.equal(legacy('08.0 mm'),null);
+});

@@ -19,6 +19,16 @@ For a full exercise, choose **New or resume → Start practice from row 1**, the
 
 Chọn **Tiếng Việt** ở đầu trang. Thử nhập **T-71** khi đang ở dòng 3. Ứng dụng báo nhầm dòng và giữ kín số đo. Nhập **T-17**, chọn **Tạm dừng**, rồi tiếp tục để kiểm lại mã. Muốn in phiếu từ đầu, chọn **Tạo hoặc mở lại → Luyện từ dòng 1 → In phiếu trống**. Tệp tải xuống chứa toàn bộ số đo ở dạng văn bản. Hãy giữ tệp riêng.
 
+## Why the dot in 18.6 matters
+
+Type **T-17** in the practice sheet. Choose **One character at a time**. Two taps on **Next** land on the point in **18.6 mm**. Two more reach the space. The highlight moves inside the original reading. The enlarged character below has a position and a short label, including the case of ASCII letters in units. The original text stays intact. Use the slider or the arrow, Home and End keys while the slider has focus.
+
+Switch languages at the decimal point. The cursor stays in position. **Cover & check my copy**, Escape and leaving the visible tab clear the character view. Matching the row again shows the whole reading first. Only the usual confirmation advances the sheet.
+
+**Thử bằng tiếng Việt.** Nhập **T-17** rồi bấm **Xem từng ký tự**. Nhấn **Sau** hai lần để đến dấu chấm, thêm hai lần để thấy khoảng trắng. Thử số đo **0,30 mL** trên phiếu riêng và chú ý chữ thường m, chữ hoa L. Phóng to từng ký tự không tự đánh dấu dòng.
+
+The optional aid uses the browser's built-in `Intl.Segmenter` to keep combined characters together. The stepper exposes the position and symbol through accessible text. No speech service or network request is used. Browsers without the API keep the original whole-reading view.
+
 ## Can you catch a swapped digit?
 
 Match **T-17**, write the reading, then choose **Cover & check my copy**. Enter **16.8 mm** from the neighbouring row. The reading stays covered and progress stays at two. Try **18.6 mm**. Only the next confirmation marks the row. This optional step compares typed text with the source, so it can also flag a missing zero, changed unit or different decimal separator. It ignores surrounding spaces and accepts canonically equivalent Unicode. It cannot read your handwriting.
@@ -54,7 +64,7 @@ Run `node --test check.cjs` with Node.js 22 or newer. The tests load the same en
 
 For a manual check, try a wrong code, a correct one, a pause and a resume. Check that the pending row stays put. Save while reading, reopen the JSON and confirm the reading is covered. Print to PDF and search for a distinctive reading. Repeat in Vietnamese and with larger type.
 
-Automated checks in Edge exercised widths from 320 to 1280 pixels, a 100-row sheet and four checkpoint states. The visibility event was simulated in the test browser. Automated accessibility checks have limits, including inconclusive contrast checks. Classroom evaluation and assisted screen reader testing remain open.
+Automated checks in Edge exercised widths from 320 to 1280 pixels, a 100-row sheet and four checkpoint states. The visibility event was simulated in the test browser. Automated accessibility checks have limits, including inconclusive contrast checks. Character checks cover 101 positions, including the longest permitted single-byte example, a comma, a trailing zero, a superscript and a single digit. Tests also cover switching languages, clearing the view on interruption and using a browser without segmentation. Classroom evaluation and assisted screen reader testing remain open.
 
 [Practice sheet](images/practice.png) · [Matched reading](images/reading.png) · [Pause](images/paused.png) · [Vietnamese mobile view](images/mobile-vi.png)
 
