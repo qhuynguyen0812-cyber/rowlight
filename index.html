@@ -126,6 +126,10 @@ tbody th,tbody td{padding-top:.56em;padding-bottom:.56em}
 @media(forced-colors:active){.step .on,tr.next{outline:3px solid Highlight;outline-offset:-3px}.reading{border:2px solid CanvasText}}
 @media print{body{background:white!important;color:black!important;font-size:12pt}body>*:not(#paper),dialog[open],dialog::backdrop{display:none!important}#paper{display:block}#paper h1{font-size:18pt}#paper table{margin-top:1em}#paper th,#paper td{color:black;border:1px solid black;padding:.8em}#paper tr{break-inside:avoid}}
 @media(max-width:380px){.large th:first-child,.large td:first-child{width:26%}.large thead th{font-size:.68em}}
+.review{margin-top:.85em;width:100%}
+#peek{margin-top:.5em}
+#value{white-space:pre-wrap;overflow-wrap:anywhere}
+#copyError{overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -151,13 +155,21 @@ tbody th,tbody td{padding-top:.56em;padding-bottom:.56em}
 <label class="preference" id="preference"><input id="paperFirst" type="checkbox"><span data-i="paperFirst"></span></label>
 <form id="form" autocomplete="off">
 <div class="field"><label id="keyLabel" for="key" data-i="label"></label>
-<input id="key" aria-labelledby="heading keyLabel" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="explain error" dir="auto" required>
+<input id="key" aria-labelledby="heading keyLabel" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="position explain error" dir="auto" required>
 <div id="error" class="alert" role="alert"></div></div>
 <button class="primary full" type="submit" data-i="show"></button>
 </form>
 <div id="result" class="reading" hidden><span class="eyebrow" id="match"></span><strong class="mono" dir="auto" id="value"></strong><small data-i="recheck"></small></div>
 <p class="hint" id="hint" hidden></p>
-<div class="actions"><button class="primary" id="advance"></button><button id="pause"></button><button class="plain" id="save" data-i="save"></button></div>
+<button class="review" id="review" data-i="review" hidden></button>
+<form id="verify" autocomplete="off" hidden>
+<div class="field"><label for="written" id="copyLabel" data-i="copyLabel"></label>
+<input type="text" id="written" aria-labelledby="heading copyLabel" dir="auto" aria-describedby="position explain copyError" autocapitalize="off" autocomplete="off" spellcheck="false" required>
+<div role="alert" class="alert" id="copyError"></div></div>
+<button class="primary full" type="submit" data-i="compare"></button>
+<button type="button" class="plain" id="peek" data-i="peek"></button>
+</form>
+<div class="actions"><button class="primary" id="advance"></button><button id="pause" aria-keyshortcuts="Escape"></button><button class="plain" id="save" data-i="save"></button></div>
 </section>
 </div>
 <p id="notice" class="sr" role="status"></p>
@@ -172,7 +184,7 @@ tbody th,tbody td{padding-top:.56em;padding-bottom:.56em}
 <label for="file" data-i="open"></label><input id="file" type="file" accept=".json,application/json" aria-describedby="importError">
 <p id="importError" role="alert" class="alert"></p></dialog>
 <dialog id="guide" aria-labelledby="guideTitle"><div class="space"><h2 id="guideTitle" data-i="help"></h2><button class="close" data-i="close"></button></div>
-<p data-i="how"></p><p data-i="why"></p><p data-i="privacy"></p><p data-i="limits"></p></dialog>
+<p data-i="how"></p><p data-i="why"></p><p data-i="optional"></p><p data-i="privacy"></p><p data-i="limits"></p></dialog>
 <dialog id="export" aria-labelledby="privateTitle"><h2 id="privateTitle" data-i="saving"></h2><p data-i="plain"></p><div class="space"><button class="close" data-i="cancel"></button><button class="primary" id="download" data-i="download"></button></div></dialog>
 <div id="paper"></div>
 <script id="engine">
@@ -208,6 +220,10 @@ function restore(text){
  if(data.sample&&JSON.stringify(rows)!==JSON.stringify(practice))throw Error('corrupt');
  return {rows,done:data.done,sample:data.sample};
 }
+// Preserve units, case, precision, inner spacing and decimal punctuation.
+function matchesReading(rows,done,typed){
+ return Number.isInteger(done)&&done>=0&&done<rows.length&&typeof typed==='string'&&norm(typed)===rows[done][1];
+}
 function checkRow(rows,done,typed){
  if(!Number.isInteger(done)||done<0||done>=rows.length||typeof typed!=='string')return -1;
  return rows.findIndex(pair=>pair[0]===norm(typed));
@@ -215,6 +231,16 @@ function checkRow(rows,done,typed){
 </script>
 <script>
 const strings={
+ review:['Cover & check my copy','Che số đo và kiểm tra bản chép'],
+ copyLabel:['Reading and unit from your paper','Số đo và đơn vị trên giấy'],
+ compare:['Compare my copy','Đối chiếu bản chép'],
+ peek:['Show the original again','Xem lại số đo gốc'],
+ doubleCheck:['Check your copy','Kiểm tra bản chép'],
+ copyHelp:['Read from the paper. Include zeros, spaces, punctuation and the exact unit.','Đọc trên giấy. Giữ nguyên số 0, khoảng cách, dấu thập phân và đơn vị.'],
+ mismatch:['Different text. Check the decimal point, zeros and unit, or show the original again. Nothing marked.','Chưa khớp. Kiểm tra dấu thập phân, số 0 và đơn vị hoặc xem lại số đo gốc. Dòng này chưa được đánh dấu.'],
+ checked:['Your typed copy matches','Bản vừa nhập đã khớp'],
+ still:['Check the row on paper before marking it.','Kiểm lại dòng trên giấy trước khi đánh dấu.'],
+ optional:['After writing, choose Cover & check my copy to compare the text you type from paper. Nothing is marked until you confirm. Press Escape outside a dialog to pause.','Sau khi ghi, chọn Che số đo và kiểm tra bản chép để đối chiếu nội dung gõ lại từ giấy. Bạn vẫn cần xác nhận để đánh dấu. Nhấn Esc khi không ở hộp thoại để tạm dừng.'],
  paperFirst:['Hide pending codes until I match them','Ẩn mã chưa khớp để tôi tự đọc trên giấy'],
  concealed:['Hidden','Đã ẩn'],fromPaper:['Read row {0} on paper','Đọc dòng {0} trên giấy'],
  nextline:['Next to check · row {0}','Dòng cần kiểm · {0}'],
@@ -278,6 +304,7 @@ function drawRows(print=false){
  return list;
 }
 function clearEntry(){
+ $('written').value='';$('written').removeAttribute('aria-invalid');txt('copyError','');
  $('key').value='';$('key').removeAttribute('aria-invalid');txt('error','');
 }
 function alignPane(){
@@ -296,6 +323,8 @@ function draw(focus=false){
  say('');
  const {rows,done,sample}=sheet;
  const end=done===rows.length, paused=mode==='paused', reveal=mode==='read';
+ const verify=mode==='verify', checked=mode==='checked';
+ show('verify',verify);show('review',reveal);
  const id=end?'':rows[done][0], blind=$('paperFirst').checked;
  show('preference',!end&&mode==='match');
  txt('sheetTitle',tr(sample?'sample':'own'));
@@ -305,9 +334,9 @@ function draw(focus=false){
  alignPane();
  clearEntry();
  show('steps',!end&&!paused);show('form',!end&&mode==='match');
- show('result',!end&&reveal);show('advance',end||paused||reveal);
+ show('result',!end&&reveal);show('advance',end||paused||reveal||checked);
  show('pause',!end&&!paused);show('undo',done>0);
- $('first').className=reveal?'':'on';$('second').className=reveal?'on':'';
+ $('first').className=mode==='match'?'on':'';$('second').className=mode==='match'?'':'on';
  txt('position',end?tr(sample?'sample':'own'):tr('row',done+1,rows.length));
  txt('value',reveal&&!end?rows[done][1]:'');txt('match',tr('matched',done+1));
  txt('heading','');txt('explain','');txt('hint','');
@@ -316,6 +345,9 @@ function draw(focus=false){
  }else if(paused){
   txt('heading',tr('paused'));txt('explain',done?tr('prev',rows[done-1][0]):tr('firstrow'));
   txt('hint',blind?tr('nextline',done+1):tr('nextcode',id));txt('advance',tr('resume'));
+ }else if(verify||checked){
+  txt('heading',tr(verify?'doubleCheck':'checked'));txt('explain',tr(verify?'copyHelp':'still'));
+  txt('pause',tr('pause'));txt('advance',tr(done+1===rows.length?'finish':'confirm'));
  }else{
   const [pre,post]=strings[reveal?'write':'find'][lang].split('{0}');
   if(blind&&!reveal)txt('heading',tr('fromPaper',done+1));
@@ -330,15 +362,19 @@ function draw(focus=false){
   if(mode==='match'&&!end){
    $('key').setAttribute('aria-labelledby','heading keyLabel');
    $('key').focus();$('work').scrollIntoView({block:'nearest'});
-  }else $('heading').focus();
+  }else if(verify){$('written').focus();$('work').scrollIntoView({block:'nearest'})}
+  else $('heading').focus();
  }
 }
 function localize(){
+ const inProgress=mode==='verify'?'written':mode==='match'?'key':null;
+ const typed=inProgress?$(inProgress).value:'';
  lang=$('language').value==='vi'?1:0;
  document.documentElement.lang=lang?'vi':'en';
  document.title='Rowlight · '+tr('paper');
  for(const el of document.querySelectorAll('[data-i]'))el.textContent=tr(el.dataset.i);
  draw();
+ if(inProgress)$(inProgress).value=typed;
 }
 function nextState(next){mode=next;draw(true)}
 $('form').addEventListener('submit',event=>{
@@ -356,10 +392,26 @@ $('form').addEventListener('submit',event=>{
 $('key').oninput=()=>{txt('error','');$('key').removeAttribute('aria-invalid')};
 $('advance').onclick=()=>{
  if(sheet.done===sheet.rows.length)return openSheet();
- if(mode==='read')sheet.done++;
+ if(mode==='read'||mode==='checked')sheet.done++;
+ else if(mode!=='paused')return;
  nextState('match');
 };
 $('pause').onclick=()=>nextState('paused');
+$('review').onclick=()=>{if(mode==='read')nextState('verify')};
+$('peek').onclick=()=>{if(mode==='verify')nextState('read')};
+$('written').oninput=()=>{txt('copyError','');$('written').removeAttribute('aria-invalid')};
+$('verify').onsubmit=event=>{
+ event.preventDefault();
+ if(mode!=='verify')return;
+ if(matchesReading(sheet.rows,sheet.done,$('written').value))return nextState('checked');
+ $('written').setAttribute('aria-invalid','true');
+ txt('copyError',tr('mismatch'));$('written').focus();$('written').select();
+};
+document.addEventListener('keydown',e=>{
+ if(e.key!=='Escape'||e.repeat||e.isComposing||e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey||
+    document.querySelector('dialog[open]')||mode==='paused'||sheet.done===sheet.rows.length)return;
+ e.preventDefault();nextState('paused');
+});
 $('undo').onclick=()=>{
  if(sheet.done){sheet.done--;nextState('match');say(tr('alertUndo'))}
 };
@@ -413,7 +465,7 @@ function printSheet(){
 }
 // Leaving a visible reading never counts as completing that row.
 document.addEventListener('visibilitychange',()=>{
- if(document.hidden&&mode==='read'){mode='paused';draw()}
+ if(document.hidden&&['read','verify','checked'].includes(mode)){mode='paused';draw()}
  else if(!document.hidden&&mode==='paused'&&!document.querySelector('dialog[open]'))$('heading').focus();
 });
 window.addEventListener('beforeprint',printSheet);

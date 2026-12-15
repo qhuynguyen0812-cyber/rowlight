@@ -19,6 +19,14 @@ For a full exercise, choose **New or resume → Start practice from row 1**, the
 
 Chọn **Tiếng Việt** ở đầu trang. Thử nhập **T-71** khi đang ở dòng 3. Ứng dụng báo nhầm dòng và giữ kín số đo. Nhập **T-17**, chọn **Tạm dừng**, rồi tiếp tục để kiểm lại mã. Muốn in phiếu từ đầu, chọn **Tạo hoặc mở lại → Luyện từ dòng 1 → In phiếu trống**. Tệp tải xuống chứa toàn bộ số đo ở dạng văn bản. Hãy giữ tệp riêng.
 
+## Can you catch a swapped digit?
+
+Match **T-17**, write the reading, then choose **Cover & check my copy**. Enter **16.8 mm** from the neighbouring row. The reading stays covered and progress stays at two. Try **18.6 mm**. Only the next confirmation marks the row. This optional step compares typed text with the source, so it can also flag a missing zero, changed unit or different decimal separator. It ignores surrounding spaces and accepts canonically equivalent Unicode. It cannot read your handwriting.
+
+Press **Esc** outside a dialog to pause. Switching tabs during the reading, copy check or confirmation clears the temporary answer and requires matching the code again. A checkpoint saves only the original table and progress, including whether this is practice. It leaves out the retyped answer.
+
+**Thử trên giấy.** Nhập **T-17**, chép số đo rồi chọn **Che số đo và kiểm tra bản chép**. Thử **16.8 mm**, sau đó **18.6 mm**. Đối chiếu đúng vẫn cần xác nhận mới đánh dấu dòng. Nhấn **Esc** để tạm dừng.
+
 ## Bring a sheet
 
 Paste two columns from a spreadsheet without headers, or try these fictional rows.

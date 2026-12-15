@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
 const source = html.match(/<script id="engine">([\s\S]*?)<\/script>/)[1];
-const {parseTable, checkRow, restore, practice} = new Function(source + '\nreturn {parseTable,checkRow,restore,practice}')();
+const {parseTable, checkRow, restore, practice, matchesReading} = new Function(source + '\nreturn {parseTable,checkRow,restore,practice,matchesReading}')();
 const saved = change => JSON.stringify({format:'rowlight/v1',done:2,sample:true,rows:practice,...change});
 
 test('codes preserve leading zeroes, units and decimal punctuation', () => {
@@ -57,4 +57,17 @@ test('all 101 progress positions round trip and only one code matches each activ
     assert.deepEqual(copy, expected);
     for (let i=0;i<100;i++) assert.equal(checkRow(copy.rows,done,rows[i][0])===done, i===done);
   }
+});
+test('paper copy preserves precision, punctuation, unit, case and internal spacing',()=>{
+ const rows=parseTable('01|0.30 mm\n02|0,30 mm\n03|Mẫu 02');
+ assert.equal(matchesReading(rows,0,' 0.30 mm '),true);
+ assert.equal(matchesReading(rows,1,'0,30 mm'),true);
+ assert.equal(matchesReading(rows,2,'Mẫu 02'.normalize('NFD')),true);
+ for(const wrong of ['0.3 mm','0.30  mm','0.30mm','0,30 mm','0.03 mm','0.30 cm','0.30 MM',null])
+   assert.equal(matchesReading(rows,0,wrong),false);
+ for(const done of [-1,0.5,NaN,3])assert.equal(matchesReading(rows,done,'0.30 mm'),false);
+});
+test('100 distinct readings match only their own position',()=>{
+ const rows=Array.from({length:100},(_,i)=>['R'+i,i+'.00 cm']);
+ for(let i=0;i<100;i++)for(let j=0;j<100;j++)assert.equal(matchesReading(rows,i,rows[j][1]),i===j);
 });
