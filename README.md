@@ -29,6 +29,14 @@ Switch languages at the decimal point. The cursor stays in position. **Cover & c
 
 The optional aid uses the browser's built-in `Intl.Segmenter` to keep combined characters together. The stepper exposes the position and symbol through accessible text. No speech service or network request is used. Browsers without the API keep the original whole-reading view.
 
+## Find a copying error without showing the answer
+
+Match **T-17**, choose **Cover & check my copy**, then type **16.8 mm**. The first mismatch is at character 2. The field selects the **6** in your copy. Check the paper first. To see the source, choose **Show original at character 2**. Focus moves to the slider on the **8**. Use the arrow keys to check the rest. Several characters can differ. Nothing advances until you mark the row.
+
+**Thử bằng tiếng Việt.** Nhập **T-17**, chọn **Che số đo và kiểm tra bản chép**, rồi nhập **16.8 mm**. Ô nhập chọn số **6** ở vị trí thứ hai. Kiểm tra trên giấy trước khi bấm **Xem bản gốc ở ký tự thứ 2**. Dùng phím mũi tên để dò tiếp.
+
+The position counts visible characters after trimming outside spaces. If a copy has an extra ending, the review starts at the last source character. A browser without grapheme support or an input longer than 512 UTF-16 units gets a general retry message. The same full-text check applies.
+
 ## Can you catch a swapped digit?
 
 Match **T-17**, write the reading, then choose **Cover & check my copy**. Enter **16.8 mm** from the neighbouring row. The reading stays covered and progress stays at two. Try **18.6 mm**. Only the next confirmation marks the row. This optional step compares typed text with the source, so it can also flag a missing zero, changed unit or different decimal separator. It ignores surrounding spaces and accepts canonically equivalent Unicode. It cannot read your handwriting.
@@ -61,6 +69,8 @@ The app does not autosave, send sheet data to a server or install analytics. Ref
 ## Verification
 
 Run `node --test check.cjs` with Node.js 22 or newer. The tests load the same engine used by the browser. They cover 101 progress positions, exact label matches, Unicode, malformed files and sheet limits. No package installation is needed.
+
+The offline tests include 216 variations of a 72-character reading, with one insertion, deletion or replacement at each position. They also check composed and decomposed accents and endings of different lengths.
 
 For a manual check, try a wrong code, a correct one, a pause and a resume. Check that the pending row stays put. Save while reading, reopen the JSON and confirm the reading is covered. Print to PDF and search for a distinctive reading. Repeat in Vietnamese and with larger type.
 

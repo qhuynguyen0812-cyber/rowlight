@@ -265,6 +265,20 @@ function spell(ch,vi){
  if(/^[a-z]$/.test(ch))return (vi?'chữ thường ':'lowercase ')+ch;
  return ch;
 }
+// Return a position and selection, never the source reading. The typed
+// selection uses the original UTF-16 offsets, even for decomposed accents.
+function firstDifference(value,typed){
+ if(typeof value!=='string'||!value||typeof typed!=='string'||typed.length>512)return null;
+ const source=segments(norm(value)),copy=segments(typed.trim());
+ if(!source||!copy||!source.length)return null;
+ let i=0,start=typed.length-typed.trimStart().length;
+ while(i<copy.length&&i<source.length&&copy[i].normalize('NFC')===source[i]){
+  start+=copy[i].length;i++;
+ }
+ if(i===source.length&&i===copy.length)return null;
+ const kind=i===copy.length?'ended':i===source.length?'extra':'differs';
+ return {kind,position:i+1,from:start,to:start+(copy[i]?.length||0),review:Math.min(i+1,source.length)};
+}
 function matchesReading(rows,done,typed){
  return Number.isInteger(done)&&done>=0&&done<rows.length&&typeof typed==='string'&&norm(typed)===rows[done][1];
 }
@@ -286,6 +300,10 @@ const strings={
  peek:['Show the original again','Xem lại số đo gốc'],
  doubleCheck:['Check your copy','Kiểm tra bản chép'],
  copyHelp:['Read from the paper. Include zeros, spaces, punctuation and the exact unit.','Đọc trên giấy. Giữ nguyên số 0, khoảng cách, dấu thập phân và đơn vị.'],
+ differs:['Check character {0} on paper. This is the first difference.','Đối chiếu ký tự thứ {0} trên giấy. Đây là chỗ khác đầu tiên.'],
+ ended:['Your copy stops early. Check character {0} on paper.','Bản chép kết thúc sớm. Kiểm tra ký tự thứ {0} trên giấy.'],
+ extra:['Extra text starts at character {0}. Check the end on paper.','Bản chép thừa từ ký tự thứ {0}. Kiểm tra phần cuối trên giấy.'],
+ inspectAt:['Show original at character {0}','Xem bản gốc ở ký tự thứ {0}'],
  mismatch:['Different text. Check the decimal point, zeros and unit, or show the original again. Nothing marked.','Chưa khớp. Kiểm tra dấu thập phân, số 0 và đơn vị hoặc xem lại số đo gốc. Dòng này chưa được đánh dấu.'],
  checked:['Your typed copy matches','Bản vừa nhập đã khớp'],
  still:['Check the row on paper before marking it.','Kiểm lại dòng trên giấy trước khi đánh dấu.'],
@@ -353,7 +371,7 @@ function drawRows(print=false){
  return list;
 }
 function clearEntry(){
- $('written').value='';$('written').removeAttribute('aria-invalid');txt('copyError','');
+ $('written').value='';clearDifference();
  $('key').value='';$('key').removeAttribute('aria-invalid');txt('error','');
 }
 function alignPane(){
@@ -453,12 +471,14 @@ function localize(){
  const cursor=mode==='read'&&chunks?+$('letter').value:null;
  const inProgress=mode==='verify'?'written':mode==='match'?'key':null;
  const typed=inProgress?$(inProgress).value:'';
+ const hadError=mode==='verify'&&$('written').hasAttribute('aria-invalid');
  lang=$('language').value==='vi'?1:0;
  document.documentElement.lang=lang?'vi':'en';
  document.title='Rowlight · '+tr('paper');
  for(const el of document.querySelectorAll('[data-i]'))el.textContent=tr(el.dataset.i);
  draw();
  if(inProgress)$(inProgress).value=typed;
+ if(hadError)reportDifference(false);
  if(cursor){characterView(true);stepChar(cursor)}
 }
 function nextState(next){mode=next;draw(true)}
@@ -483,14 +503,37 @@ $('advance').onclick=()=>{
 };
 $('pause').onclick=()=>nextState('paused');
 $('review').onclick=()=>{if(mode==='read')nextState('verify')};
-$('peek').onclick=()=>{if(mode==='verify')nextState('read')};
-$('written').oninput=()=>{txt('copyError','');$('written').removeAttribute('aria-invalid')};
+function clearDifference(){
+ $('written').removeAttribute('aria-invalid');
+ txt('copyError','');txt('peek',tr('peek'));
+}
+function difference(){
+ return firstDifference(sheet.rows[sheet.done][1],$('written').value);
+}
+function reportDifference(focus){
+ const input=$('written'),issue=difference();
+ input.setAttribute('aria-invalid','true');
+ txt('copyError',issue?tr(issue.kind,issue.position):tr('mismatch'));
+ txt('peek',issue?tr('inspectAt',issue.review):tr('peek'));
+ if(!focus)return;
+ input.focus();
+ if(issue)input.setSelectionRange(issue.from,issue.to);
+ else input.select();
+}
+$('peek').onclick=()=>{
+ if(mode!=='verify')return;
+ const issue=$('written').hasAttribute('aria-invalid')?difference():null;
+ nextState('read');
+ if(issue){
+  characterView(true);stepChar(issue.review);$('letter').focus();
+ }
+};
+$('written').oninput=clearDifference;
 $('verify').onsubmit=event=>{
  event.preventDefault();
  if(mode!=='verify')return;
  if(matchesReading(sheet.rows,sheet.done,$('written').value))return nextState('checked');
- $('written').setAttribute('aria-invalid','true');
- txt('copyError',tr('mismatch'));$('written').focus();$('written').select();
+ reportDifference(true);
 };
 document.addEventListener('keydown',e=>{
  if(e.key!=='Escape'||e.repeat||e.isComposing||e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey||

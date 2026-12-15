@@ -90,3 +90,41 @@ test('one-step aid is optional when grapheme support is absent',()=>{
  const legacy=new Function('Intl',source+'\nreturn segments')({});
  assert.equal(legacy('08.0 mm'),null);
 });
+
+const {firstDifference}=new Function(source+'\nreturn {firstDifference}')();
+test('a mismatch points to the first difference and keeps the answer covered',()=>{
+ assert.deepEqual(firstDifference('18.6 mm','16.8 mm'),{kind:'differs',position:2,from:1,to:2,review:2});
+ assert.deepEqual(firstDifference('0,30 mL','  0,30 ml '),{kind:'differs',position:7,from:8,to:9,review:7});
+ assert.equal(firstDifference('0.30 mm','0.3 mm').position,4);
+ assert.equal(firstDifference('0.30 mm','0,30 mm').position,2);
+});
+test('selection stays within the typed text at either end',()=>{
+ assert.deepEqual(firstDifference('11.0','  11.  '),{kind:'ended',position:4,from:5,to:5,review:4});
+ assert.deepEqual(firstDifference('1','12'),{kind:'extra',position:2,from:1,to:2,review:1});
+ assert.deepEqual(firstDifference('0','   '),{kind:'ended',position:1,from:3,to:3,review:1});
+});
+test('offsets preserve accents and combined symbols in the input',()=>{
+ const start='  ' + 'Mẫu'.normalize('NFD')+' ';
+ const d=firstDifference('Mẫu 0',start+'✍🏽');
+ assert.equal(d.position,5);
+ assert.equal((start+'✍🏽').slice(d.from,d.to),'✍🏽');
+ assert.equal(firstDifference('Mẫu 0',start+'0  '),null);
+});
+test('all 72 locations can be reached after an insertion, deletion or replacement',()=>{
+ const s='0123456789'.repeat(8).slice(0,72);
+ for(let i=0;i<s.length;i++){
+  for(const tail of [s.slice(i+1),'#'+s.slice(i+1),'#'+s.slice(i)]){
+   const d=firstDifference(s,s.slice(0,i)+tail);
+   assert.equal(d.position,i+1);
+   assert.equal(d.review,i+1);
+   assert.equal(d.from,i);
+   assert.equal(d.to,Math.min(i+1,i+tail.length));
+  }
+ }
+});
+test('fallback still requires an exact match',()=>{
+ const legacy=new Function('Intl',source+'\nreturn {firstDifference,matchesReading}')({});
+ assert.equal(legacy.firstDifference('0','1'),null);
+ assert.equal(legacy.matchesReading([['R','0']],0,'1'),false);
+ assert.equal(firstDifference('3','0'.repeat(513)),null);
+});
