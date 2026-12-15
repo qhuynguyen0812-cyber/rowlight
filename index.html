@@ -124,6 +124,17 @@ header h1{font-size:2em}
 tbody th,tbody td{padding-top:.56em;padding-bottom:.56em}
 }
 @media(forced-colors:active){.step .on,tr.next{outline:3px solid Highlight;outline-offset:-3px}.reading{border:2px solid CanvasText}}
+@media screen{
+ .isolated .grid{grid-template-columns:minmax(0,1fr);max-width:42em;margin:auto;gap:1em}
+ .isolated .task{grid-row:1}
+ .isolated .sheet{grid-row:2}
+ .isolated header{padding-block:1em}
+ .isolated header p{display:none}
+ .isolated .sheethead{padding:1em 1.35em .65em}
+ .isolated .sheetfoot{padding-block:.35em}
+ #isolate[aria-pressed=true]::before{content:"";display:inline-block;width:.5em;height:.5em;background:currentColor;border-radius:50%;margin-right:.5em;vertical-align:.1em}
+}
+@media(forced-colors:active){button[aria-pressed=true]{outline:2px solid Highlight;outline-offset:-5px}}
 @media print{body{background:white!important;color:black!important;font-size:12pt}body>*:not(#paper),dialog[open],dialog::backdrop{display:none!important}#paper{display:block}#paper h1{font-size:18pt}#paper table{margin-top:1em}#paper th,#paper td{color:black;border:1px solid black;padding:.8em}#paper tr{break-inside:avoid}}
 @media(max-width:380px){.large th:first-child,.large td:first-child{width:26%}.large thead th{font-size:.68em}}
 .review{margin-top:.85em;width:100%}
@@ -149,7 +160,7 @@ tbody th,tbody td{padding-top:.56em;padding-bottom:.56em}
 <a class="skip" href="#work" data-i="skip"></a>
 <nav aria-label="Rowlight">
 <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#005d4a"/><path d="M10 11h20M10 29h20" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M7 16h19l7 4-7 4H7Z" fill="#ffdf83"/></svg>Rowlight</div>
-<div class="tools"><button id="larger" aria-pressed="false" data-i="large"></button><button id="contrast" aria-pressed="false" data-i="contrast"></button>
+<div class="tools"><button id="isolate" aria-pressed="false" aria-controls="scroll" data-i="isolate"></button><button id="larger" aria-pressed="false" data-i="large"></button><button id="contrast" aria-pressed="false" data-i="contrast"></button>
 <select id="language" aria-label="Language / Ngôn ngữ"><option lang="en" value="en">English</option><option lang="vi" value="vi">Tiếng Việt</option></select>
 </div></nav>
 <header><div><h1 data-i="title"></h1><p data-i="subtitle"></p></div>
@@ -208,7 +219,7 @@ tbody th,tbody td{padding-top:.56em;padding-bottom:.56em}
 <label for="file" data-i="open"></label><input id="file" type="file" accept=".json,application/json" aria-describedby="importError">
 <p id="importError" role="alert" class="alert"></p></dialog>
 <dialog id="guide" aria-labelledby="guideTitle"><div class="space"><h2 id="guideTitle" data-i="help"></h2><button class="close" data-i="close"></button></div>
-<p data-i="how"></p><p data-i="why"></p><p data-i="optional"></p><p data-i="privacy"></p><p data-i="limits"></p></dialog>
+<p data-i="isolateHelp"></p><p data-i="how"></p><p data-i="why"></p><p data-i="optional"></p><p data-i="privacy"></p><p data-i="limits"></p></dialog>
 <dialog id="export" aria-labelledby="privateTitle"><h2 id="privateTitle" data-i="saving"></h2><p data-i="plain"></p><div class="space"><button class="close" data-i="cancel"></button><button class="primary" id="download" data-i="download"></button></div></dialog>
 <div id="paper"></div>
 <script id="engine">
@@ -282,6 +293,10 @@ function firstDifference(value,typed){
 function matchesReading(rows,done,typed){
  return Number.isInteger(done)&&done>=0&&done<rows.length&&typeof typed==='string'&&norm(typed)===rows[done][1];
 }
+// Screen filtering must preserve the original paper index and print all rows.
+function includeRow(index,done,single,printing){
+ return printing||!single||index===done;
+}
 function checkRow(rows,done,typed){
  if(!Number.isInteger(done)||done<0||done>=rows.length||typeof typed!=='string')return -1;
  return rows.findIndex(pair=>pair[0]===norm(typed));
@@ -289,6 +304,10 @@ function checkRow(rows,done,typed){
 </script>
 <script>
 const strings={
+ isolate:['Current row only','Chỉ dòng hiện tại'],
+ isolateHelp:['Current row only hides nearby rows on screen. The pause reminder keeps the last marked code. Print still includes every code. Combine it with Hide pending codes to read the current code from paper.','Chỉ dòng hiện tại ẩn các dòng bên cạnh trên màn hình. Lúc tạm dừng, bạn vẫn thấy mã vừa đánh dấu. Bản in vẫn có đủ mã. Bật thêm Ẩn mã chưa khớp để tự đọc mã hiện tại trên giấy.'],
+ isolated:['Only the current row is shown. Printing still includes every code.','Chỉ hiện dòng hiện tại. Bản in vẫn có đủ mã.'],
+ allCodes:['Full table restored.','Đã hiện lại cả bảng.'],
  zoom:['One character at a time','Xem từng ký tự'],
  collapse:['Close character view','Đóng phần xem ký tự'],
  priorChar:['Previous','Trước'],nextChar:['Next','Sau'],
@@ -346,6 +365,7 @@ const strings={
  paper:['Lab worksheet','Phiếu thực hành'],reading:['Reading and unit','Số đo và đơn vị'],repeat:['Check the code again','Kiểm tra lại mã'],alertUndo:['Last mark removed. Match the code again.','Đã bỏ lần đánh dấu gần nhất. Kiểm tra lại mã.']
 };
 const $=id=>document.getElementById(id);
+let single=location.hash==='#one';
 let tried=false, lang=0, sheet={rows:practice,done:2,sample:true}, mode='match';
 const tr=(k,...args)=>strings[k][lang].replace(/\{(\d+)\}/g,(_,i)=>args[+i]);
 const txt=(id,text)=>$(id).textContent=text;
@@ -360,6 +380,7 @@ function drawRows(print=false){
  const {rows,done}=sheet;
  const list=document.createDocumentFragment();
  rows.forEach(([id],i)=>{
+  if(!includeRow(i,done,single,print))return;
   const state=i<done?'done':i===done?'next':'later';
   const row=node('tr','',print?'':state);
   const hiddenCode=!print&&$('paperFirst').checked&&i>=done&&!(i===done&&mode==='read');
@@ -386,6 +407,22 @@ function alignPane(){
  }
 }
 window.addEventListener('resize',alignPane);
+function showRows(){
+ $('isolate').setAttribute('aria-pressed',String(single));
+ document.body.classList.toggle('isolated',single);
+ $('rows').replaceChildren(drawRows());
+ show('scroll',!single||sheet.done<sheet.rows.length);
+ if(!$('scroll').hidden)alignPane();
+}
+$('isolate').onclick=()=>{
+ single=!single;
+ showRows();
+ // Do not redraw the task. Keep the input, selection and character position.
+ if(mode==='match'&&sheet.sample&&sheet.done===2&&!tried&&!$('paperFirst').checked){
+  txt('hint',single?'':tr('try'));show('hint',!single);
+ }
+ say(single?tr('isolated'):tr('allCodes'));
+};
 let chunks=null;
 function stepChar(position){
  if(mode!=='read'||!chunks||$('strip').hidden)return;
@@ -430,8 +467,7 @@ function draw(focus=false){
  txt('sheetTitle',tr(sample?'sample':'own'));
  txt('progressText',tr('count',done,rows.length));
  $('progress').max=rows.length;$('progress').value=done;
- $('rows').replaceChildren(drawRows());
- alignPane();
+ showRows();
  clearEntry();
  show('steps',!end&&!paused);show('form',!end&&mode==='match');
  show('result',!end&&reveal);show('advance',end||paused||reveal||checked);
@@ -454,7 +490,7 @@ function draw(focus=false){
   if(blind&&!reveal)txt('heading',tr('fromPaper',done+1));
   else $('heading').append(pre,node('bdi',id,'mono mark'),post);
   if(!reveal)txt('explain',tr('enter'));
-  if(!blind&&sample&&done===2&&!reveal&&!tried)txt('hint',tr('try'));
+  if(!single&&!blind&&sample&&done===2&&!reveal&&!tried)txt('hint',tr('try'));
   txt('advance',tr(done+1===rows.length?'finish':'confirm'));txt('pause',tr('pause'));
  }
  show('explain',!!$('explain').textContent);show('hint',!!$('hint').textContent);

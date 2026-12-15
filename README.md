@@ -6,6 +6,14 @@
 
 ![The student entered T-71, which belongs to row 4. Rowlight keeps the reading for row 3 hidden.](images/paper-first.png)
 
+## One row on screen, all rows on paper
+
+[Try the single-row view](https://qhuynguyen0812-cyber.github.io/rowlight/#one). The sample opens at row 3. The two similar labels T-17 and T-71 now appear on different steps. T-71 still fails the row 3 check. Select **Current row only** to switch views without losing your position, even halfway through checking a decimal. Select **Hide pending codes** as well if you want to read the label from paper.
+
+While paused, the reminder still names the last marked row. When finished, the progress total and undo button remain. Printing includes every label and no readings. A checkpoint saves the complete sheet. The display setting stays in the tab and is excluded from the file.
+
+**Thử một dòng.** Bật **Chỉ dòng hiện tại**, nhập T-17 rồi mở phần xem từng ký tự. Di chuyển đến dấu chấm. Đổi qua lại giữa hai cách xem, vị trí dấu chấm vẫn giữ nguyên. Nhấn Esc để che số đo. Phiếu in vẫn có đủ mã.
+
 ## Try an interruption
 
 1. The sample starts on row 3. Enter **T-71**. The message points out the row mismatch. No reading is shown.

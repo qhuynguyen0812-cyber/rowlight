@@ -128,3 +128,19 @@ test('fallback still requires an exact match',()=>{
  assert.equal(legacy.matchesReading([['R','0']],0,'1'),false);
  assert.equal(firstDifference('3','0'.repeat(513)),null);
 });
+
+const includeRow=new Function(source+'\nreturn includeRow')();
+test('single view retains the paper index across all positions including completion',()=>{
+ const indices=Array.from({length:100},(_,i)=>i)
+ for(let done=0;done<=indices.length;done++){
+  assert.deepEqual(indices.filter(i=>includeRow(i,done,true,false)),done===100?[]:[done])
+  assert.deepEqual(indices.filter(i=>includeRow(i,done,false,false)),indices)
+ }
+})
+test('printing and switching back always keep every paper code',()=>{
+ for(const single of [true,false])for(let done=0;done<=practice.length;done++){
+  const visible=practice.filter((_,i)=>includeRow(i,done,single,true))
+  assert.deepEqual(visible,practice)
+  assert.equal(checkRow(practice,done,'T-71'),done===practice.length?-1:3)
+ }
+})
