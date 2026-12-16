@@ -14,6 +14,12 @@ While paused, the reminder still names the last marked row. When finished, the p
 
 **Thử một dòng.** Bật **Chỉ dòng hiện tại**, nhập T-17 rồi mở phần xem từng ký tự. Di chuyển đến dấu chấm. Đổi qua lại giữa hai cách xem, vị trí dấu chấm vẫn giữ nguyên. Nhấn Esc để che số đo. Phiếu in vẫn có đủ mã.
 
+## Keep a warning in your language
+
+Enter **T-71** on row 3 and switch to **Tiếng Việt**. The warning now names both rows in Vietnamese. The reading stays covered. If you edit the code, the warning clears. Switching languages while typing never submits a code.
+
+**Thử đổi ngôn ngữ.** Nhập T-71 ở dòng 3 rồi chuyển sang tiếng Việt. Cảnh báo vẫn chỉ rõ dòng 4 và dòng 3. Sửa mã rồi nhấn Enter để kiểm tra lại.
+
 ## Try an interruption
 
 1. The sample starts on row 3. Enter **T-71**. The message points out the row mismatch. No reading is shown.

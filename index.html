@@ -507,25 +507,34 @@ function localize(){
  const cursor=mode==='read'&&chunks?+$('letter').value:null;
  const inProgress=mode==='verify'?'written':mode==='match'?'key':null;
  const typed=inProgress?$(inProgress).value:'';
- const hadError=mode==='verify'&&$('written').hasAttribute('aria-invalid');
+ const hadError=inProgress&&$(inProgress).hasAttribute('aria-invalid');
  lang=$('language').value==='vi'?1:0;
  document.documentElement.lang=lang?'vi':'en';
  document.title='Rowlight · '+tr('paper');
  for(const el of document.querySelectorAll('[data-i]'))el.textContent=tr(el.dataset.i);
  draw();
  if(inProgress)$(inProgress).value=typed;
- if(hadError)reportDifference(false);
+ if(hadError){
+  if(inProgress==='key')reportRowError();
+  else reportDifference(false);
+ }
  if(cursor){characterView(true);stepChar(cursor)}
 }
 function nextState(next){mode=next;draw(true)}
+// A language change can translate a previous rejection, but must never
+// submit a partly typed code or reveal its reading.
+function reportRowError(){
+ const idx=checkRow(sheet.rows,sheet.done,$('key').value);
+ if(idx===sheet.done)return false;
+ $('key').setAttribute('aria-invalid','true');
+ txt('error',idx<0?tr('unknown'):tr('miss',idx+1,sheet.done+1));
+ return true;
+}
 $('form').addEventListener('submit',event=>{
  event.preventDefault();
  if(mode!=='match'||sheet.done>=sheet.rows.length)return;
- const idx=checkRow(sheet.rows,sheet.done,$('key').value);
  tried=true;show('hint',false);
- if(idx!==sheet.done){
-  $('key').setAttribute('aria-invalid','true');
-  txt('error',idx<0?tr('unknown'):tr('miss',idx+1,sheet.done+1));
+ if(reportRowError()){
   $('key').focus();$('key').select();return;
  }
  nextState('read');
