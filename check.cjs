@@ -144,3 +144,42 @@ test('printing and switching back always keep every paper code',()=>{
   assert.equal(checkRow(practice,done,'T-71'),done===practice.length?-1:3)
  }
 })
+
+const {specialSpaces,spaceCode}=new Function(source+'\nreturn {specialSpaces,spaceCode}')();
+test('every Unicode space separator after NFC has a visible, bilingual label',()=>{
+ const spaces=new Set();
+ for(let n=0;n<=0xffff;n++){
+   const ch=String.fromCharCode(n);
+   if(/^\p{Zs}$/u.test(ch))spaces.add(ch.normalize('NFC'));
+ }
+ assert.deepEqual(spaces,new Set([' ',...specialSpaces.keys()]));
+ for(const ch of specialSpaces.keys()){
+   const code=spaceCode(ch);
+   assert.match(code,/^U\+[A-F0-9]{4}$/);
+   assert.equal(String.fromCodePoint(parseInt(code.slice(2),16)),ch);
+   for(const vi of [false,true])assert.ok(spell(ch,vi).includes(code));
+   assert.notEqual(spell(ch,true),spell(ch,false));
+ }
+});
+test('the space keyboard does not weaken exact comparisons or change checkpoints',()=>{
+ for(const ch of specialSpaces.keys()){
+   const text='12'+ch+'345,60 mL';
+   const rows=parseTable('A|'+text);
+   assert.equal(matchesReading(rows,0,text),true);
+   for(const other of [' ',...specialSpaces.keys()]){
+     if(other===ch)continue;
+     const typed=text.replace(ch,other);
+     assert.equal(matchesReading(rows,0,typed),false);
+     assert.equal(firstDifference(text,typed).position,3);
+   }
+   const data={format:'rowlight/v1',done:0,sample:false,rows};
+   assert.deepEqual(restore(JSON.stringify(data)).rows,rows);
+   assert.throws(()=>parseTable('A'+ch+'B|3'),/invalid/);
+ }
+});
+test('a narrow no-break space and a no-break space get different labels',()=>{
+ assert.equal(spell('\u202f',false),'narrow no-break space (U+202F)');
+ assert.equal(spell('\u00a0',true),'khoảng trắng không ngắt dòng (U+00A0)');
+ assert.equal(spell(' ',false),'space');
+ assert.equal(parseTable('M|1\u20002\u20013')[0][1],'1\u20022\u20033');
+});

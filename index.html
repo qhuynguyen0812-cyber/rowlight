@@ -150,6 +150,14 @@ tbody th,tbody td{padding-top:.56em;padding-bottom:.56em}
 #symbol{font-size:2.45em;font-weight:750;text-align:center;min-width:1.45em;overflow-wrap:anywhere;max-width:100%;color:var(--hi)}
 #letter{display:block;width:100%;min-height:44px;accent-color:var(--hi);padding:0;margin:0}
 #strip label{color:inherit;font-size:.9em}
+#spaceHint{display:block;margin:.6em 0}
+#spaceTools{margin:.8em 0 .35em;border:1px solid var(--line);border-radius:.65em;padding:0 .9em}
+#spaceTools summary{min-height:44px;padding:.65em 0;cursor:pointer;font-weight:650;overflow-wrap:anywhere}
+#spaceTools[open]{padding-bottom:.9em}
+#spaceTools label{display:block;margin:.65em 0 .25em}
+#spaceKind{width:100%;min-width:0}
+#spaceName{font-size:.94em;margin:.35em 0 .8em}
+#placeSpace{width:100%;overflow-wrap:anywhere}
 #description{text-align:center;line-height:1.4;margin:.65em 0;font-weight:600}
 #value mark{background:var(--hi);color:var(--ink);text-decoration:underline;text-underline-offset:.1em}
 @media(forced-colors:active){#value mark{outline:2px solid Highlight}#strip :focus-visible,#zoom:focus-visible{outline-color:Highlight}}
@@ -192,6 +200,7 @@ tbody th,tbody td{padding-top:.56em;padding-bottom:.56em}
     <button type="button" id="nextChar" data-i="nextChar"></button>
   </div>
   <div id="description" role="status" aria-atomic="true"></div>
+  <small id="spaceHint" data-i="spaceHint" hidden></small>
   <label for="letter" data-i="positionIn"></label>
   <input type="range" id="letter" min="1" step="1" value="1">
 </div></div>
@@ -203,6 +212,14 @@ tbody th,tbody td{padding-top:.56em;padding-bottom:.56em}
 <div role="alert" class="alert" id="copyError"></div></div>
 <button class="primary full" type="submit" data-i="compare"></button>
 <button type="button" class="plain" id="peek" data-i="peek"></button>
+<details id="spaceTools" hidden>
+ <summary data-i="spaceTools"></summary>
+ <p id="spaceHelp" data-i="spaceHelp"></p>
+ <label for="spaceKind" data-i="spaceLabel"></label>
+ <select id="spaceKind" aria-describedby="spaceHelp spaceName"></select>
+ <p id="spaceName" role="status" aria-atomic="true"></p>
+ <button type="button" id="placeSpace" data-i="placeSpace"></button>
+</details>
 </form>
 <div class="actions"><button class="primary" id="advance"></button><button id="pause" aria-keyshortcuts="Escape"></button><button class="plain" id="save" data-i="save"></button></div>
 </section>
@@ -262,7 +279,27 @@ function segments(text){
  const splitter=new Intl.Segmenter(undefined,{granularity:'grapheme'});
  return Array.from(splitter.segment(text),x=>x.segment);
 }
+// Internal spacing matters in imported measurements. U+2000 and U+2001
+// become U+2002 and U+2003 under the worksheet's existing NFC rule.
+const specialSpaces=new Map([
+ ['\u00a0',['no-break space','khoảng trắng không ngắt dòng']],
+ ['\u202f',['narrow no-break space','khoảng trắng hẹp không ngắt dòng']],
+ ['\u2009',['thin space','khoảng trắng mảnh']],
+ ['\u2007',['figure space','khoảng trắng rộng bằng một chữ số']],
+ ['\u2002',['en space','khoảng trắng en']],
+ ['\u2003',['em space','khoảng trắng em']],
+ ['\u2004',['three-per-em space','khoảng trắng một phần ba em']],
+ ['\u2005',['four-per-em space','khoảng trắng một phần tư em']],
+ ['\u2006',['six-per-em space','khoảng trắng một phần sáu em']],
+ ['\u2008',['punctuation space','khoảng trắng rộng bằng dấu câu']],
+ ['\u200a',['hair space','khoảng trắng rất mảnh']],
+ ['\u205f',['medium mathematical space','khoảng trắng toán học vừa']],
+ ['\u3000',['ideographic space','khoảng trắng chữ tượng hình']],
+ ['\u1680',['Ogham space mark','dấu cách Ogham']]
+]);
+function spaceCode(ch){return 'U+'+ch.codePointAt(0).toString(16).toUpperCase().padStart(4,'0')}
 function spell(ch,vi){
+ if(specialSpaces.has(ch))return specialSpaces.get(ch)[vi?1:0]+' ('+spaceCode(ch)+')';
  const names=new Map([
   [' ',['space','khoảng trắng']],['.',['point','dấu chấm']],[',',['comma','dấu phẩy']],
   ['-',['hyphen','gạch nối']],['−',['minus','dấu trừ']],['+',['plus','dấu cộng']],
@@ -304,6 +341,12 @@ function checkRow(rows,done,typed){
 </script>
 <script>
 const strings={
+ spaceHint:['In the copy check, open Special spaces and choose this code.','Khi kiểm tra bản chép, mở Khoảng trắng đặc biệt và chọn mã này.'],
+ spaceTools:['Special spaces','Khoảng trắng đặc biệt'],
+ spaceHelp:['Place the cursor or select a space in your copy. Choose the code you saw in the character view.','Đặt con trỏ hoặc chọn một khoảng trắng trong bản chép. Chọn mã đã thấy khi xem từng ký tự.'],
+ spaceLabel:['Space code','Mã khoảng trắng'],
+ placeSpace:['Insert at cursor','Chèn tại con trỏ'],
+ didInsert:['Inserted {0}. Check your copy.','Đã chèn {0}. Hãy kiểm tra bản chép.'],
  isolate:['Current row only','Chỉ dòng hiện tại'],
  isolateHelp:['Current row only hides nearby rows on screen. The pause reminder keeps the last marked code. Print still includes every code. Combine it with Hide pending codes to read the current code from paper.','Chỉ dòng hiện tại ẩn các dòng bên cạnh trên màn hình. Lúc tạm dừng, bạn vẫn thấy mã vừa đánh dấu. Bản in vẫn có đủ mã. Bật thêm Ẩn mã chưa khớp để tự đọc mã hiện tại trên giấy.'],
  isolated:['Only the current row is shown. Printing still includes every code.','Chỉ hiện dòng hiện tại. Bản in vẫn có đủ mã.'],
@@ -430,7 +473,9 @@ function stepChar(position){
  const raw=chunks[index],name=tr('detailChar',index+1,chunks.length,spell(raw,lang));
  const mark=node('mark',raw);
  $('value').replaceChildren(chunks.slice(0,index).join(''),mark,chunks.slice(index+1).join(''));
- txt('symbol',raw===' '?'␣':raw);
+ const special=specialSpaces.has(raw);
+ txt('symbol',special||raw===' '?'␣':raw);
+ show('spaceHint',special);
  txt('description',name);
  $('letter').value=String(index+1);
  $('letter').setAttribute('aria-valuetext',name);
@@ -445,7 +490,7 @@ function characterView(open){
  show('strip',!!chunks);
  txt('zoom',tr(chunks?'collapse':'zoom'));
  $('zoom').setAttribute('aria-expanded',String(!!chunks));
- txt('symbol','');txt('description','');
+ txt('symbol','');txt('description','');show('spaceHint',false);
  $('letter').removeAttribute('aria-valuetext');
  $('letter').max=String(chunks?chunks.length:1);
  $('letter').value='1';
@@ -462,6 +507,10 @@ function draw(focus=false){
  const end=done===rows.length, paused=mode==='paused', reveal=mode==='read';
  const verify=mode==='verify', checked=mode==='checked';
  show('verify',verify);show('review',reveal);
+ show('spaceTools',verify&&!sample);
+ $('spaceTools').open=false;
+ $('spaceKind').selectedIndex=0;
+ describeSpace();
  const id=end?'':rows[done][0], blind=$('paperFirst').checked;
  show('preference',!end&&mode==='match');
  txt('sheetTitle',tr(sample?'sample':'own'));
@@ -507,13 +556,23 @@ function localize(){
  const cursor=mode==='read'&&chunks?+$('letter').value:null;
  const inProgress=mode==='verify'?'written':mode==='match'?'key':null;
  const typed=inProgress?$(inProgress).value:'';
+ const selection=inProgress?[$(inProgress).selectionStart,$(inProgress).selectionEnd,$(inProgress).selectionDirection]:null;
+ const spaceOpen=$('spaceTools').open,spaceIndex=$('spaceKind').selectedIndex;
  const hadError=inProgress&&$(inProgress).hasAttribute('aria-invalid');
  lang=$('language').value==='vi'?1:0;
  document.documentElement.lang=lang?'vi':'en';
  document.title='Rowlight · '+tr('paper');
  for(const el of document.querySelectorAll('[data-i]'))el.textContent=tr(el.dataset.i);
  draw();
- if(inProgress)$(inProgress).value=typed;
+ if(inProgress){
+  $(inProgress).value=typed;
+  $(inProgress).setSelectionRange(...selection);
+ }
+ if(inProgress==='written'&&!sheet.sample){
+  $('spaceTools').open=spaceOpen;
+  $('spaceKind').selectedIndex=spaceIndex;
+  describeSpace();
+ }
  if(hadError){
   if(inProgress==='key')reportRowError();
   else reportDifference(false);
@@ -572,6 +631,25 @@ $('peek').onclick=()=>{
  if(issue){
   characterView(true);stepChar(issue.review);$('letter').focus();
  }
+};
+// A fixed keyboard aid. It never inspects the expected reading, chooses
+// an answer, submits the copy or marks a row.
+const spaceChoices=Array.from(specialSpaces.keys());
+for(const ch of spaceChoices)$('spaceKind').append(new Option(spaceCode(ch),spaceCode(ch)));
+function describeSpace(){
+ const ch=spaceChoices[$('spaceKind').selectedIndex];
+ txt('spaceName',ch?spell(ch,lang):'');
+}
+$('spaceKind').onchange=describeSpace;
+$('placeSpace').onclick=()=>{
+ if(mode!=='verify'||sheet.sample||!$('spaceTools').open)return;
+ const ch=spaceChoices[$('spaceKind').selectedIndex];
+ if(!ch)return;
+ const input=$('written');
+ input.setRangeText(ch,input.selectionStart,input.selectionEnd,'end');
+ clearDifference();
+ input.focus();
+ say(tr('didInsert',spell(ch,lang)));
 };
 $('written').oninput=clearDifference;
 $('verify').onsubmit=event=>{

@@ -59,6 +59,24 @@ Press **Esc** outside a dialog to pause. Switching tabs during the reading, copy
 
 **Thử trên giấy.** Nhập **T-17**, chép số đo rồi chọn **Che số đo và kiểm tra bản chép**. Thử **16.8 mm**, sau đó **18.6 mm**. Đối chiếu đúng vẫn cần xác nhận mới đánh dấu dòng. Nhấn **Esc** để tạm dừng.
 
+## A space you can see and type
+
+Some spreadsheets put a narrow no-break space between groups of digits. It looks like the space bar produced it. A strict comparison catches the difference, but a blank magnifier cannot explain it.
+
+Paste the line below as your own worksheet. The gap after 12 is U+202F.
+
+```text
+A1|12 345,60 mL
+```
+
+1. Match **A1**, open **One character at a time** and move to position 3. A visible ␣ and a spoken-text label identify the narrow no-break space and its code.
+2. Choose **Cover & check my copy**. Type the reading with a regular space and compare. The incorrect gap is selected.
+3. Open **Special spaces**, select **U+202F** and use **Insert at cursor**. Check your copy again. Only your explicit confirmation advances the row.
+
+**Thử bằng tiếng Việt.** Dán dòng mẫu trên, nhập A1, xem ký tự thứ 3 rồi chọn **Che số đo và kiểm tra bản chép**. Nếu gõ bằng phím cách thông thường, vị trí sai sẽ được chọn. Mở **Khoảng trắng đặc biệt**, chọn **U+202F**, bấm **Chèn tại con trỏ** và đối chiếu lại.
+
+This optional keyboard for imported worksheets has the same 14 choices for every reading. It uses the cursor or selection in your typed copy. It never reads the hidden answer or changes the source. The space bar covers U+0020. The other choices cover the remaining Unicode space separators after NFC normalization. A language switch keeps the selection.
+
 ## Bring a sheet
 
 Paste two columns from a spreadsheet without headers, or try these fictional rows.
