@@ -14,6 +14,12 @@ While paused, the reminder still names the last marked row. When finished, the p
 
 **Thử một dòng.** Bật **Chỉ dòng hiện tại**, nhập T-17 rồi mở phần xem từng ký tự. Di chuyển đến dấu chấm. Đổi qua lại giữa hai cách xem, vị trí dấu chấm vẫn giữ nguyên. Nhấn Esc để che số đo. Phiếu in vẫn có đủ mã.
 
+## Change the hint without starting over
+
+Type **T-1** on the practice sheet and switch **Hide pending codes** on. The printed label is now your clue. Your three typed characters stay in the field. Add **7**. The value stays covered until you submit the code. If you already submitted **T-71**, changing the hint keeps both your entry and the row warning. Switching to a different worksheet still clears the field.
+
+**Thử trên điện thoại.** Nhập **T-1**, bật **Ẩn mã chưa khớp** rồi gõ tiếp **7**. Số đo vẫn được che cho tới khi bạn kiểm tra mã.
+
 ## Keep a warning in your language
 
 Enter **T-71** on row 3 and switch to **Tiếng Việt**. The warning now names both rows in Vietnamese. The reading stays covered. If you edit the code, the warning clears. Switching languages while typing never submits a code.

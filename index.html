@@ -457,13 +457,24 @@ function showRows(){
  show('scroll',!single||sheet.done<sheet.rows.length);
  if(!$('scroll').hidden)alignPane();
 }
+// A display preference may change the cue, never the student's entry.
+// Keep the input and its undo history, selection and validation state intact.
+function matchPrompt(){
+ const {rows,done,sample}=sheet;
+ if(mode!=='match'||done>=rows.length)return;
+ const blind=$('paperFirst').checked;
+ if(blind)txt('heading',tr('fromPaper',done+1));
+ else{
+  const [pre,post]=strings.find[lang].split('{0}');
+  $('heading').replaceChildren(pre,node('bdi',rows[done][0],'mono mark'),post);
+ }
+ const example=sample&&done===2&&!single&&!blind&&!tried;
+ txt('hint',example?tr('try'):'');show('hint',example);
+}
 $('isolate').onclick=()=>{
  single=!single;
  showRows();
- // Do not redraw the task. Keep the input, selection and character position.
- if(mode==='match'&&sheet.sample&&sheet.done===2&&!tried&&!$('paperFirst').checked){
-  txt('hint',single?'':tr('try'));show('hint',!single);
- }
+ matchPrompt();
  say(single?tr('isolated'):tr('allCodes'));
 };
 let chunks=null;
@@ -535,11 +546,13 @@ function draw(focus=false){
   txt('heading',tr(verify?'doubleCheck':'checked'));txt('explain',tr(verify?'copyHelp':'still'));
   txt('pause',tr('pause'));txt('advance',tr(done+1===rows.length?'finish':'confirm'));
  }else{
-  const [pre,post]=strings[reveal?'write':'find'][lang].split('{0}');
-  if(blind&&!reveal)txt('heading',tr('fromPaper',done+1));
-  else $('heading').append(pre,node('bdi',id,'mono mark'),post);
-  if(!reveal)txt('explain',tr('enter'));
-  if(!single&&!blind&&sample&&done===2&&!reveal&&!tried)txt('hint',tr('try'));
+  if(reveal){
+   const [pre,post]=strings.write[lang].split('{0}');
+   $('heading').append(pre,node('bdi',id,'mono mark'),post);
+  }else{
+   matchPrompt();
+   txt('explain',tr('enter'));
+  }
   txt('advance',tr(done+1===rows.length?'finish':'confirm'));txt('pause',tr('pause'));
  }
  show('explain',!!$('explain').textContent);show('hint',!!$('hint').textContent);
@@ -667,7 +680,9 @@ $('undo').onclick=()=>{
  if(sheet.done){sheet.done--;nextState('match');say(tr('alertUndo'))}
 };
 $('language').onchange=localize;
-$('paperFirst').onchange=()=>{draw();say($('heading').textContent)};
+$('paperFirst').onchange=()=>{
+ showRows();matchPrompt();say($('heading').textContent);
+};
 for(const [ctrl,cls]of [['larger','large'],['contrast','contrast']]){
  $(ctrl).onclick=()=>{$(ctrl).setAttribute('aria-pressed',String(document.body.classList.toggle(cls)));alignPane()};
 }
